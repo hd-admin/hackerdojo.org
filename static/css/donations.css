@@ -1,0 +1,324 @@
+/* Dojo 5.0 fundraising page (/donations/). Markup: _includes/fundraising-page.html; screens: static/js/donations.js.
+   Everything is scoped to #fund. The pop-ups reuse the site's .modal and .form-* styles from style.css.
+   Motion only animates into states this stylesheet already shows, so the page reads the same without it. */
+
+#fund {
+	--surface: #f5f5f5; --raised: #fff; --warm: #fff0df; --ink: #111; --body: #222; --muted: #444; --desc: #555; --subtle: #505050;
+	--red: #c62f2f; --section-red: #df3f33; --green: #018669; --green-ink: #01624d; --green-wash: #e6f3ef; --line: #eee; --track: #ececec;
+	--purple: #6d3bdb; --blue: oklch(.524 .14 255); --link: #004dff;
+	--shadow-card: 0 0 1px rgba(0,0,0,.04), 0 0 2px rgba(0,0,0,.04), 0 0 3px rgba(0,0,0,.02), 0 0 5px rgba(0,0,0,.03);
+	--shadow-featured: 0 0 0 3px rgba(225,56,56,.12), 0 4px 20px rgba(0,0,0,.08);
+	--shadow-button: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 8px rgba(0,0,0,.35);
+	--display: Rajdhani, system-ui, sans-serif; --sans: Saira, monospace;
+	--ease: cubic-bezier(.22,1,.36,1);
+	color: var(--body); font-family: var(--sans); font-size: 14px; line-height: 1.5;
+}
+#fund * { box-sizing: border-box; }
+#fund a { color: var(--body); }
+#fund a:hover { color: var(--section-red); }
+#fund button { font-family: inherit; }
+#fund :focus-visible { outline: 2px solid #444c5a; outline-offset: 2px; }
+#fund .wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#fund .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#fund .display { font-family: var(--display); }
+#fund .label { font-family: var(--display); font-weight: 600; font-size: 20px; letter-spacing: .5px; color: var(--section-red); }
+#fund .kicker { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: 1px; color: var(--desc); }
+#fund .small { font-size: 13px; color: var(--desc); }
+#fund .card { background: var(--raised); border-radius: 15px; box-shadow: var(--shadow-card); }
+#fund .featured { background: var(--raised); border-radius: 15px; box-shadow: var(--shadow-featured); }
+#fund .noscript { max-width: 640px; margin: 32px auto; padding: 0 16px; text-align: center; color: var(--muted); }
+#fund .noscript a { color: var(--section-red); text-decoration: underline; }
+
+/* Buttons and links */
+#fund .btn { position: relative; overflow: hidden; display: inline-block; padding: 12px 28px; border: 0; border-radius: 10px; color: #fff; font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: .04em; text-shadow: 0 1px 2px rgba(0,0,0,.35); box-shadow: var(--shadow-button); cursor: pointer; text-decoration: none; text-align: center; white-space: nowrap; transition: transform .15s, filter .2s; }
+#fund .btn:hover { color: #fff; filter: brightness(1.06); }
+#fund .btn:active { transform: scale(.97); }
+#fund .btn[disabled] { opacity: .5; cursor: not-allowed; }
+#fund .btn-block { display: block; width: 100%; }
+#fund .btn-green { background: radial-gradient(ellipse at center, oklch(.524 .11 150) 0%, oklch(.524 .11 150) 35%, oklch(.79 .16 150) 100%); }
+#fund .btn-purple { background: radial-gradient(ellipse at center, oklch(.524 .15 300) 0%, oklch(.524 .15 300) 35%, oklch(.776 .16 305) 100%); }
+#fund .btn-blue { background: radial-gradient(ellipse at center, oklch(.524 .14 255) 0%, oklch(.524 .14 255) 35%, oklch(.79 .15 250) 100%); }
+#fund .btn-green::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%); transform: translateX(-120%); animation: fund-sheen 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes fund-sheen { 0%, 62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+#fund .linkbtn { min-height: 36px; padding: 0; border: 0; background: none; font-family: var(--sans); font-size: 14px; color: var(--body); text-decoration: underline; text-align: left; cursor: pointer; }
+#fund .linkbtn.red { color: var(--red); }
+#fund .back { display: inline-flex; align-items: center; }
+#fund .history-link { display: inline-flex; align-items: center; min-height: 36px; color: var(--link); font-size: 16px; text-decoration: none; transition: color .2s; }
+#fund .history-link:hover { color: var(--link); text-decoration: underline; }
+#fund .give-pill { position: relative; overflow: hidden; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; border: 1.5px solid var(--green); border-radius: 999px; background: #fff; color: var(--green-ink); font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; transition: background .2s, color .2s, transform .15s, box-shadow .2s; }
+#fund .give-pill:hover { background: var(--green); color: #fff; box-shadow: 0 4px 14px rgba(1,134,105,.28); }
+#fund .give-pill:active { transform: scale(.96); }
+#fund .ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .25; transform: scale(0); }
+#fund .btn .ripple { background: #fff; }
+
+/* Progress bars */
+#fund .bar { display: flex; height: 8px; overflow: hidden; border-radius: 4px; background: var(--track); }
+#fund .bar > span { position: relative; overflow: hidden; display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, oklch(.524 .11 150), oklch(.79 .16 150)); transform-origin: left center; }
+#fund .bar > span.add { background: #6fc7a8; }
+#fund .bar > span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-100%); animation: fund-glint 3.2s ease-in-out 1.4s infinite; }
+@keyframes fund-glint { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(100%); } }
+
+/* Illustrations: a line drawing on a tinted tile of graph paper, toned by area */
+#fund .art { --tone: var(--purple); --tint: #efe9fb; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: var(--tint); color: var(--tone); }
+#fund .art::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in srgb, var(--tone) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--tone) 12%, transparent) 1px, transparent 1px); background-size: 16px 16px; background-position: center; }
+#fund .art::after { content: ""; position: absolute; width: 62%; aspect-ratio: 1; max-height: 86%; border-radius: 50%; background: radial-gradient(circle, #fff 0 58%, color-mix(in srgb, #fff 60%, transparent) 59% 100%); box-shadow: 0 6px 18px color-mix(in srgb, var(--tone) 16%, transparent); }
+#fund .art svg { position: relative; z-index: 1; width: 40%; height: 40%; max-height: 60%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--ease); }
+#fund .art.wide::after { width: auto; height: 70%; }
+#fund .art.wide svg { width: 22%; height: 30%; }
+#fund .tone-security { --tone: #c62f2f; --tint: #fdeceb; }
+#fund .tone-internet-coverage { --tone: #2f5fc4; --tint: #e8f0ff; }
+#fund .tone-kitchen-breakroom { --tone: #a85a00; --tint: #fff0df; }
+#fund .tone-classroom { --tone: #01624d; --tint: #e6f3ef; }
+#fund .tone-main-space { --tone: #5b2fc0; --tint: #efe9fb; }
+#fund .tone-stage-sound-lighting { --tone: #9b2c6f; --tint: #fbe9f3; }
+#fund .tone-offices-conference-rooms-phone-booths { --tone: #444c5a; --tint: #eceef2; }
+#fund .tone-prototype-lab { --tone: #01624d; --tint: #e6f3ef; }
+
+/* Hero */
+#fund .hero { position: relative; overflow: hidden; padding: 48px 0 56px; background: linear-gradient(0deg, #6d3bdb2e 0%, var(--warm) 100%); }
+#fund .hero > .wrap { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 32px; }
+#fund .hero-copy { flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+#fund .hero h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(42px, 5.5vw, 66px); line-height: 1.05; color: var(--ink); }
+#fund .hero h1 .w { display: inline-block; }
+#fund .hero p { margin: 0; max-width: 560px; font-size: 16px; line-height: 1.6; }
+#fund .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+#fund .hero-actions .small { align-self: center; }
+#fund .hero-note { font-size: 13px; color: var(--desc); }
+#fund .hero-note a { color: var(--section-red); text-decoration: underline; }
+#fund .hero-note .linkbtn, #fund .note .linkbtn { min-height: 0; font-size: inherit; }
+#fund .search { display: flex; align-items: center; gap: 8px; max-width: 460px; padding: 4px 4px 4px 14px; background: #fff; border: 1px solid #ddd; border-radius: 10px; transition: border-color .2s, box-shadow .3s; }
+#fund .search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(0,77,255,.12); }
+#fund .search .glass { flex: 0 0 auto; color: #767676; }
+#fund .search input { flex: 1 1 auto; min-width: 0; height: 36px; border: 0; background: transparent; font-family: var(--sans); font-size: 14px; color: var(--ink); outline: none; }
+#fund .search input::placeholder { color: #767676; }
+#fund .search .btn { height: 36px; padding: 0 16px; font-size: 15px; }
+
+/* Maker background: graph paper, circuit traces with signals running along them, and a light that follows the pointer */
+#fund .maker { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 90% 100% at 60% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 90% 100% at 60% 50%, #000 40%, transparent 100%); }
+#fund .maker::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(rgba(109,59,219,.10) 1px, transparent 1px), linear-gradient(90deg, rgba(109,59,219,.10) 1px, transparent 1px), linear-gradient(rgba(109,59,219,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(109,59,219,.05) 1px, transparent 1px); background-size: 140px 140px, 140px 140px, 28px 28px, 28px 28px; }
+#fund .maker::after { content: ""; position: absolute; inset: 0; background: radial-gradient(260px circle at var(--mx, 70%) var(--my, 40%), rgba(1,134,105,.10), transparent 70%); }
+#fund .maker svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#fund .maker .trace { fill: none; stroke: rgba(109,59,219,.22); stroke-width: 2; stroke-linejoin: round; }
+#fund .maker .signal { fill: none; stroke: var(--green); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 70 1600; stroke-dashoffset: 1670; animation: fund-signal 6s linear infinite; filter: drop-shadow(0 0 4px rgba(1,134,105,.6)); }
+#fund .maker .pad { fill: #fff6ec; stroke: rgba(109,59,219,.35); stroke-width: 2; }
+#fund .maker .led { fill: var(--green); transform-box: fill-box; transform-origin: center; animation: fund-led 3s ease-in-out infinite; }
+@keyframes fund-signal { to { stroke-dashoffset: 0; } }
+@keyframes fund-led { 0%, 100% { opacity: .25; transform: scale(.7); } 50% { opacity: .9; transform: scale(1.25); } }
+
+/* Hero card: the funding ring and what's already funded, on glass with a slowly turning border */
+@property --fund-spin { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+#fund .impact { position: relative; flex: 1 1 380px; display: flex; flex-direction: column; gap: 20px; padding: 28px; background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 10px 40px rgba(109,59,219,.12); }
+#fund .impact::before { content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit; background: conic-gradient(from var(--fund-spin), oklch(.79 .16 150), #6d3bdb, oklch(.79 .16 150) 60%, #fff0df, oklch(.79 .16 150)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: fund-spin 8s linear infinite; pointer-events: none; }
+@keyframes fund-spin { to { --fund-spin: 360deg; } }
+#fund .gauge-row { display: flex; align-items: center; gap: 22px; }
+#fund .gauge { position: relative; flex: 0 0 132px; width: 132px; height: 132px; }
+#fund .gauge > div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--display); }
+#fund .gauge-pct { font-weight: 700; font-size: 34px; line-height: 1; color: var(--ink); }
+#fund .gauge .kicker { font-size: 12px; }
+#fund .totals { display: flex; flex-direction: column; gap: 4px; }
+#fund .total { font-family: var(--display); font-weight: 600; font-size: 44px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+#fund .to-go { color: var(--desc); }
+#fund .to-go b { color: var(--green); }
+#fund .ring-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--desc); }
+#fund .ring-key span { display: inline-flex; align-items: center; gap: 6px; }
+#fund .ring-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+#fund .made { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+#fund .made .row { display: flex; justify-content: space-between; gap: 12px; }
+#fund .made-title { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .5px; color: var(--ink); }
+@media (max-width: 520px) {
+	#fund .impact { flex-basis: 100%; min-width: 0; padding: 20px; }
+	#fund .gauge-row { flex-direction: column; align-items: flex-start; }
+	#fund .total { font-size: 36px; }
+}
+
+/* Browse */
+#fund .browse { padding: 32px 0 24px; scroll-margin-top: 16px; }
+#fund .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+#fund .sortbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#fund .sortbar > span { color: var(--desc); }
+#fund .layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+#fund .filters { flex: 1 1 220px; max-width: 100%; display: flex; flex-direction: column; gap: 22px; }
+#fund .filters h2 { margin: 0 0 8px; font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: 1px; color: var(--subtle); }
+#fund .filters > label { display: flex; gap: 10px; align-items: center; min-height: 32px; font-size: 14px; }
+#fund .filters input[type=checkbox] { width: 18px; height: 18px; }
+#fund .note { padding: 16px; line-height: 1.5; }
+#fund .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+#fund .chip { position: relative; overflow: hidden; min-height: 36px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 6px; background: #fff; color: var(--body); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .12s; }
+#fund .chip:hover { border-color: #888; }
+#fund .chip:active { transform: scale(.94); }
+#fund .chip[aria-pressed="true"] { border-color: #111; background: #111; color: #fff; }
+#fund .results { flex: 999 1 640px; min-width: 0; }
+#fund .empty { padding: 40px; text-align: center; color: var(--desc); }
+#fund .stats { display: flex; flex-wrap: wrap; gap: 18px; margin-bottom: 18px; }
+#fund .stat { flex: 1 1 200px; padding: 18px 22px; border-radius: 12px; }
+#fund .stat b { display: block; font-family: var(--display); font-weight: 600; font-size: 34px; color: var(--ink); }
+#fund .stat b.good { color: var(--green); }
+
+/* Project rows */
+#fund .plist { display: flex; flex-direction: column; gap: 16px; }
+#fund .prow { display: grid; grid-template-columns: 150px minmax(0,1fr) 230px; gap: 24px; align-items: start; padding: 22px; border-radius: 15px; transition: transform .25s var(--ease), box-shadow .25s; }
+#fund .prow:hover { transform: translateY(-2px); box-shadow: 0 2px 6px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.07); }
+#fund .prow .thumb { display: block; width: 150px; height: 150px; }
+#fund .prow .thumb .art { width: 100%; height: 100%; }
+#fund .prow:hover .thumb svg { transform: scale(1.08) rotate(-3deg); }
+#fund .prow .mid { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+#fund .prow .area { font-size: 13px; color: var(--desc); }
+#fund .prow h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.15; }
+#fund .prow h3 a { color: var(--ink); text-decoration: none; }
+#fund .prow h3 a:hover { text-decoration: underline; }
+#fund .prow p { margin: 0; max-width: 60ch; font-size: 16px; line-height: 1.55; color: var(--body); }
+#fund .prow .includes { font-size: 14px; line-height: 1.5; color: var(--desc); }
+#fund .prow .includes b { font-weight: 600; color: var(--ink); }
+#fund .prow .money { display: flex; flex-direction: column; gap: 6px; }
+#fund .prow .donors { font-size: 16px; color: var(--body); }
+#fund .prow .donors b { font-family: var(--display); font-size: 22px; color: var(--ink); }
+#fund .big { font-family: var(--display); font-weight: 600; font-size: 24px; color: var(--ink); }
+#fund .big small { font-size: 14px; font-weight: 600; color: var(--desc); }
+#fund .badge { display: inline-block; align-self: flex-start; padding: 4px 10px; border-radius: 6px; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .5px; }
+#fund .st-funded { background: var(--green-wash); color: var(--green-ink); }
+#fund .st-part { background: var(--warm); color: #7a4a00; }
+#fund .est-tag { align-self: flex-start; padding: 2px 8px; border-radius: 999px; background: #fff6c2; color: #6b5200; font-size: 12px; }
+#fund .quick { display: flex; gap: 8px; margin-top: 8px; }
+#fund .custom { display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; border: 1px solid #ccc; border-radius: 10px; background: #fff; }
+#fund .custom span { font-family: var(--display); font-weight: 600; font-size: 20px; color: var(--muted); }
+#fund .custom input { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--sans); font-size: 16px; color: var(--ink); outline: none; }
+#fund .quick .custom { flex: 1 1 auto; height: 40px; min-width: 0; padding: 0 10px; }
+#fund .quick .custom input { font-size: 15px; }
+@media (max-width: 760px) {
+	#fund .prow { grid-template-columns: 88px minmax(0,1fr); gap: 16px; }
+	#fund .prow .thumb { width: 88px; height: 88px; }
+	#fund .prow .money { grid-column: 1 / -1; }
+}
+
+/* Cost breakdown */
+#fund .cost { grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid var(--line); }
+#fund .cost summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; list-style: none; font-size: 14px; color: var(--link); cursor: pointer; }
+#fund .cost summary::-webkit-details-marker { display: none; }
+#fund .cost summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+#fund .cost[open] summary::before { transform: rotate(45deg); }
+#fund .cost-body { overflow: hidden; }
+#fund .cost-scroll { overflow-x: auto; margin-top: 8px; }
+#fund .cost table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+#fund .cost th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .5px; color: var(--desc); white-space: nowrap; }
+#fund .cost td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+#fund .cost td:first-child { min-width: 220px; }
+#fund .cost td.num, #fund .cost th.num { text-align: right; white-space: nowrap; }
+#fund .cost td small { display: block; margin-top: 2px; font-size: 12px; color: var(--desc); }
+#fund .cost td.act { white-space: nowrap; }
+#fund .cost td.act > * + * { margin-left: 10px; }
+#fund .cost a.sup { font-size: 13px; color: var(--link); white-space: nowrap; }
+#fund .gift-btn { padding: 4px 10px; border: 1.5px solid var(--green); border-radius: 999px; background: #fff; color: var(--green-ink); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#fund .gift-btn:hover { background: var(--green); color: #fff; }
+#fund .gift-btn.coord { border-color: #ccc; color: var(--ink); }
+#fund .gift-btn.coord:hover { background: var(--surface); }
+#fund .gifted { font-size: 12px; font-weight: 600; color: var(--green-ink); white-space: nowrap; }
+#fund .basis { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+#fund .b-retail { background: #e8f0ff; color: #1f3f99; }
+#fund .b-estimate { background: #fff6c2; color: #6b5200; }
+#fund .b-check { background: #ffe9d6; color: #8a3d00; }
+#fund .b-quote { background: #fde8e6; color: #8a2a20; }
+#fund .b-listed { background: var(--surface); color: var(--muted); }
+#fund .b-donated { background: var(--green-wash); color: var(--green-ink); }
+#fund .b-volunteers { background: var(--blue); color: #fff; }
+#fund .cost-foot { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--desc); }
+#fund .cost-foot b { color: var(--ink); }
+#fund .flag { font-size: 13px; color: #8a2a20; }
+
+/* Project page */
+#fund .project { padding: 28px 0 64px; }
+#fund .project .wrap { max-width: 1100px; }
+#fund .pj { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-top: 16px; }
+#fund .pj-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+#fund .pj-main > .art { width: 100%; aspect-ratio: 2 / 1; border-radius: 15px; }
+#fund .pj-area { font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: .5px; color: var(--red); }
+#fund .pj-main h1 { margin: 4px 0 8px; font-family: var(--display); font-weight: 600; font-size: clamp(34px, 4vw, 48px); line-height: 1.1; color: var(--ink); }
+#fund .pj-main .lede { margin: 0; font-size: 16px; line-height: 1.6; }
+#fund .items .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+#fund .items h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--ink); }
+#fund .items .head span { color: var(--desc); }
+#fund .project .cost { grid-column: auto; padding: 0 24px 18px; border-top: 0; }
+#fund .pj-side { position: sticky; top: 20px; flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; padding: 26px; }
+#fund .pj-side .amt { font-family: var(--display); font-weight: 600; font-size: 40px; line-height: 1; color: var(--ink); }
+#fund .pj-side > span { color: var(--desc); }
+#fund .pj-side .bar { height: 10px; }
+#fund .pj-side .btn { margin-top: 6px; }
+#fund .pj-side .fine { padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--desc); }
+
+/* Give */
+#fund .give { padding: 28px 0 64px; }
+#fund .give .wrap { max-width: 680px; }
+#fund .give .featured { overflow: hidden; margin-top: 12px; }
+#fund .who { display: flex; gap: 16px; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+#fund .who .art { flex: 0 0 96px; width: 96px; height: 64px; }
+#fund .who-text { display: flex; flex-direction: column; gap: 2px; }
+#fund .who-name { font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--ink); }
+#fund .give form { display: flex; flex-direction: column; gap: 16px; padding: 24px; }
+#fund .give h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 28px; color: var(--ink); }
+#fund .give form > label { font-weight: 600; color: var(--ink); }
+#fund .give form > .small { text-align: center; }
+#fund .amounts { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+#fund .amounts button { position: relative; overflow: hidden; min-height: 52px; border: 1px solid #ccc; border-radius: 10px; background: #fff; color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 20px; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .12s; }
+#fund .amounts button:active { transform: scale(.94); }
+#fund .amounts button.finish { font-size: 15px; }
+#fund .amounts button[aria-pressed="true"] { border: 2px solid var(--green); background: var(--green-wash); color: var(--green-ink); }
+#fund .amounts .glide { position: absolute; left: 0; top: 0; z-index: 0; border: 2px solid var(--green); border-radius: 10px; background: var(--green-wash); opacity: 0; pointer-events: none; }
+#fund .amounts.has-glide button { z-index: 1; background: transparent; }
+#fund .amounts.has-glide button[aria-pressed="true"] { border-color: transparent; }
+#fund .impact-line { padding: 14px 16px; border-radius: 10px; background: var(--warm); line-height: 1.5; }
+
+/* Thank you */
+#fund .thanks { padding: 56px 0 72px; background: linear-gradient(0deg, #6d3bdb2e 0%, var(--warm) 100%); }
+#fund .thanks .wrap { max-width: 660px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+#fund .thanks .label { color: var(--red); }
+#fund .thanks h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(38px, 5vw, 56px); line-height: 1.1; color: var(--ink); }
+#fund .thanks p { margin: 0; font-size: 16px; line-height: 1.6; }
+#fund .thanks .card { width: 100%; display: flex; flex-direction: column; gap: 12px; padding: 24px; text-align: left; }
+#fund .thanks .card > span:last-child { color: var(--desc); }
+#fund .thanks .bar { height: 12px; }
+#fund .check { width: 72px; height: 72px; }
+#fund .check circle { fill: none; stroke: var(--green); stroke-width: 4; }
+#fund .check path { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+#fund .cta-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+#fund .or { font-family: var(--display); font-weight: 600; font-size: 18px; color: #666; }
+
+/* Other items */
+#fund .others { padding: 24px 0 64px; }
+#fund .others .card { display: flex; flex-direction: column; gap: 12px; padding: 24px 25px; border-radius: 12px; }
+#fund .others h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--ink); }
+#fund .others p { margin: 0; color: var(--desc); }
+
+/* "Did you donate?" check after Every.org opens */
+#fund .confirm-back { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(17,17,17,.45); }
+#fund .confirm { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 15px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+#fund .confirm h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.15; color: var(--ink); }
+#fund .confirm p { margin: 0; line-height: 1.5; color: var(--desc); }
+#fund .confirm label { font-weight: 600; color: var(--ink); }
+#fund .confirm .row2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+#fund .confetti { position: fixed; left: 0; top: 0; z-index: 50; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; }
+
+/* Gift and contact pop-ups: additions to the site's .modal */
+#fund .modal-body { padding: 14px 25px 0; }
+#fund .modal-body p, #fund .modal-form p { font-size: 13px; color: var(--muted); }
+#fund .shipto { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 10px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--warm); }
+#fund .shipto-label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+#fund .shipto address { font-style: normal; font-size: 15px; line-height: 1.45; color: var(--ink); user-select: all; }
+#fund .modal .button { display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; }
+#fund .button-sm { padding: 6px 12px; font-size: 14px; white-space: nowrap; box-shadow: inset 0 0 0 1px #e6e4e8; }
+#fund .button-full { width: 100%; margin-top: 6px; white-space: normal; text-align: center; }
+#fund .coord { margin-top: 12px; }
+#fund .coord a { color: var(--section-red); text-decoration: underline; }
+#fund #fund-ship-form { margin-top: 18px; border-top: 1px solid #e6e4e8; }
+#fund #fund-ship-form h4 { font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--ink); }
+#fund .modal-form input[type=file] { font-size: 14px; }
+#fund .hint { font-size: 12px; color: var(--muted); }
+#fund .thumbs { display: flex; flex-wrap: wrap; gap: 8px; }
+#fund .thumbs:empty { display: none; }
+#fund .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px #e6e4e8; }
+
+@media (prefers-reduced-motion: reduce) {
+	#fund .maker .signal { display: none; }
+	#fund .maker .led, #fund .bar > span::after, #fund .btn-green::after, #fund .impact::before { animation: none; }
+	#fund * { transition: none !important; }
+	#fund .btn:active, #fund .chip:active, #fund .amounts button:active, #fund .give-pill:active,
+	#fund .prow:hover, #fund .prow:hover .thumb svg { transform: none; }
+}
