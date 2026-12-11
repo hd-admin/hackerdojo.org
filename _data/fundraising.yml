@@ -1,320 +1,1172 @@
-# Items and areas on the Dojo 5.0 fundraising page (/donations/ and /donations/<area>/, _includes/fundraising-page.html).
+# Dojo 5.0 fundraising page (/donations/ and /donations/<area>/): _includes/fundraising-page.html,
+# static/js/donations.js and static/css/donations.css. The home page's move section lists the area names too.
+# Projects and cost lines mirror the "Website projects" and "Website items" tabs of the
+# "Hacker Dojo 5.0 Wishlist 2026" sheet; update both together.
 #
-# Prices include 9.75% sales tax (confirmed with CDTFA for 3200 Patrick Henry Drive). Shipping is extra.
-# Area and item names become the Every.org "designation" on every money button ("<Area> - <item>", or
-# "<Area> - general" for a whole area), which the totals sheet keys on. Don't rename them once donations
-# have started; edit prices, notes and links freely.
+# areas: the area chips, in order. `name` is also the start of every Every.org designation and the
+#        /donations/<slug>/ address, so don't rename an area once donations have started. Optional `label` is a
+#        shorter name for the chips; `general_spent: true` leaves out money given to "<Area> - general" (it
+#        already paid for items counted in `donated`).
 #
-# Each area: name, description, items. Optional: priority (a number: the area as a whole is listed in the
-# High priority box in that position), amount and note (shown there), image.
-# general_spent: true - leave out money given to "<Area> - general" from the area's numbers (it already paid
-#            for items marked donated). Areas show "$left / of $total" and a filled Donate button once money or
-#            gifts are in, when they have an `amount` or every item has a price.
-# Each item:
-#   name, note (optional, shown under the name)
-#   kind: fund     - "Chip in" button; shows `amount` (or TBD). With a `url` it also gets a "View item" button.
-#         buy      - "Gift this item" button with `url`, `store` and `price`; without a url it shows "Link coming soon"
-#         contact  - "Contact us" button (used items we need to approve first)
-#   store: the shop's name. Leave it out for Amazon wishlist links (the button then says "Buy on Amazon").
-#   needs: how many (a number, or text such as "3 of 12 needed")
-#   donated: how many have been gifted, counted by hand (a number against `needs`, or true when fully gifted). It
-#            overrides the purchase reports in the live feed. The button fills with the share covered; a partly
-#            gifted item gets a "<donated> of <needs> purchased · Needs <remaining>" chip, and a fully gifted one
-#            shows "✓ Gifted" in place of its button.
-#   coordinate: true  - "Coordinate with us first" chip; the button says "View item" instead of "Gift this item"
-#   stretch: true     - "Stretch goal" chip
-#   priority: a number - also listed in the High priority box, in that position
-#   image: a file in static/images/fundraising/ (for example water.jpg), or icon:<name> for a drawn icon.
-#          Icons: router, netswitch, cable, battery, wifi, badge, camera, intercom, couch, bolt, fridge, lock,
-#          wall, conftable, tv, cabinet, sink, tables, desk, cubby, plant, paint, stage, led, speaker, office,
-#          confroom, booth.
+# projects: one row each in the list and one project page each (/donations/#project-<id>).
+#   id           short, unique, used in links; don't change it once shared
+#   title, description, area (an area `name`)
+#   designation  the Every.org designation for gifts to this project. Leave it out for "<area> - general".
+#                The totals sheet keys on these, so keep the live names.
+#   art          the illustration (see ART in static/js/donations.js)
+#   buys         optional one-line summary shown as "Buys:"; otherwise the first lines are listed
+#   note         optional, shown under the cost breakdown
+#   goal         dollars; should equal the sum of the lines
+#   donated      dollars covered outside Every.org (in-kind gifts, volunteer work, paid directly). Every.org gifts
+#                arrive through the live progress feed (fundraising_progress_url in _config.yml) and are added on top.
+#   donors       optional donor count
+#   lines:       the cost breakdown
+#     item, qty, unit, price (per unit), link (supplier page), note
+#     basis      retail | estimate | quote | listed | check | donated | volunteers
+#                (volunteers = work volunteers did instead of a paid quote; shown in blue as money saved)
+#     gift       optional: people can buy this line and ship it to the Dojo ("Gift this item").
+#                store (leave out for Amazon), url, name (the item name the purchase feed counts),
+#                coordinate: true when we must approve it before anyone buys it.
+#
+# other_items: chips under the list; each opens the "Contact us" form.
 
 areas:
-  - name: Security
-    description: Cameras, intercom, and member badging for the new space.
-    items:
-      - name: Rhombus camera
-        note: R120 camera plus one year of Professional licensing. Licenses renew at $149 to $199 per camera per year.
-        kind: fund
-        amount: "$600 each"
-        needs: 3 of 12 needed
-        image: icon:camera
-      - name: Intercom and member badging for 24/7 access
-        kind: fund
-        amount: TBD
-        image: icon:intercom
-      - name: Door locks and installation
-        note: Kisi controller, three door readers, electrified locks and installation. Software subscription is separate.
-        kind: fund
-        amount: "$8,676"
-        priority: 2
-        image: icon:lock
-
-  - name: Internet coverage
-    description: Wi-Fi 7 across the whole space, plus a new gateway, PoE switch and battery backup.
-    amount: "$3,785"
+  - name: "Security"
+    description: "Cameras, door locks and member entry for the new space."
+  - name: "Internet coverage"
+    description: "Wi-Fi, switching and cabling for the whole building."
     general_spent: true
-    image: icon:wifi
-    items:
-      - name: UniFi U7 Pro Max access point
-        note: Wi-Fi 7 for the main hall (U7-Pro-Max). Not the U7 Pro XG or XGS.
-        kind: buy
-        url: "https://store.ui.com/us/en/products/u7-pro-max"
-        store: Ubiquiti
-        price: "$337 each"
-        needs: 3
-        donated: 2
-        image: icon:wifi
-      - name: UniFi U7 Pro access point
-        note: Wi-Fi 7 (U7-Pro) for the classroom, coworking area, kitchen, lab and offices. Chipping in lets us buy a 5-pack locally for about $75 less.
-        kind: buy
-        url: "https://store.ui.com/us/en/products/u7-pro"
-        store: Ubiquiti
-        price: "$228 each"
-        needs: 5
-        donated: 4
-        image: icon:wifi
-      - name: UniFi Cloud Gateway Fiber
-        note: Router, firewall and controller in one. No-SSD version (UCG-Fiber)
-        kind: buy
-        url: "https://store.ui.com/us/en/products/ucg-fiber"
-        store: Ubiquiti
-        price: "$337"
-        donated: true
-        image: icon:router
-      - name: UniFi Switch Pro 24 PoE Gen2
-        note: Powers every access point, camera and door reader from one switch (USW-Pro-24-PoE)
-        kind: buy
-        url: "https://store.ui.com/us/en/products/usw-pro-24-poe"
-        store: Ubiquiti
-        price: "$845.08"
-        donated: true
-        image: icon:netswitch
-      - name: UniFi 10G direct attach cable, 0.5 m
-        note: Connects the gateway to the switch (UACC-DAC-SFP10-0.5M)
-        kind: buy
-        url: "https://store.ui.com/us/en/products/10gbps-direct-attach-cable"
-        store: Ubiquiti
-        price: "$14.27"
-        image: icon:cable
-      - name: Battery backup
-        note: CyberPower CP1500PFCLCD, 1500 VA pure sine wave. Keeps the gateway, switch and door controller up through short outages.
-        kind: buy
-        url: "https://www.bhphotovideo.com/c/product/1513053-REG/cyberpower_cp1500pfclcd_pfc_sinewave_ups.html"
-        store: B&H
-        price: "$263"
-        donated: true
-        image: icon:battery
-      - name: 24-port patch panel, 1U
-        note: TRENDnet TC-KP24S shielded keystone panel for the Cat6A runs to access points and desks
-        kind: buy
-        url: "https://www.connection.com/product/trendnet-1u-19-rackmount-ready/tc-kp24s/36427698"
-        store: Connection
-        price: "$37.40 each"
-        needs: 2
-        donated: 2
-        image: icon:netswitch
-      - name: Cat6A shielded keystone jacks, 25-pack
-        note: Terminates the cable runs at the patch panels
-        kind: buy
-        url: "https://www.newegg.com/p/0J2-079K-006D9"
-        store: Newegg
-        price: "$99.86"
-        donated: true
-        image: icon:cable
+  - name: "Kitchen & breakroom"
+    description: "Cabinets, appliances, water and everyday essentials."
+  - name: "Classroom"
+    description: "Tables and presentation tools for workshops."
+  - name: "Main space"
+    description: "Shared furniture, flexible spaces, tools and finishing touches."
+  - name: "Stage, sound & lighting"
+    description: "A stage, sound and lighting for talks and events."
+  - name: "Offices, conference rooms & phone booths"
+    label: "Offices & conference rooms"
+    description: "Room buildouts, meeting gear and the move itself."
+  - name: "Prototype lab"
+    description: "Fabrication tools for members to build with."
 
-  - name: Kitchen & breakroom
-    description: Cabinets, a fridge, appliances, and everyday essentials. Plumbing & electrical support needed.
-    items:
-      - name: Kitchen buildout
-        note: Pays for the electrician, plumber and paint to get the kitchen running. Plumbing & electrical help welcome.
-        kind: fund
-        amount: "$1,500"
-        image: icon:bolt
-      - name: Refrigerator
-        note: Empura 28-inch glass-door refrigerator, 21 cu ft
-        kind: buy
-        url: "https://www.restaurantsupply.com/products/empura-28-black-swing-glass-door-merchandiser-refrigerator-with-clearkeeper-glass-21-cu-ft-led-lighting-5-adjustable-shelves"
-        store: RestaurantSupply
-        price: "$1,645"
-        coordinate: true
-        image: fridge.jpg
-      - name: Water machine
-        note: Global Water G3F hot and cold cooler with 3-stage filtration. Needs a cold-water line and an outlet.
-        kind: buy
-        url: "https://www.prodrinkingfountains.com/global-water-g3f-hot-cold-water-cooler/"
-        store: ProDrinkingFountains.com
-        price: "$582"
-        priority: 4
-        image: water.jpg
-      - name: Coffee machine
-        note: Curtis G4 Gemini satellite brewer. Needs a dedicated 20 A circuit and a plumbed water line.
-        kind: buy
-        url: "https://www.webstaurantstore.com/curtis-g4gems63a1000-gemini-stainless-steel-satellite-coffee-brewer-120-220v/945G4GEMS.html"
-        store: WebstaurantStore
-        price: "$1,777"
-        priority: 6
-        image: coffee.jpg
-      - name: Zep citrus degreaser, 1 gallon (case of 4)
-        note: Restaurant-grade cleaner for stovetops and appliances
-        kind: buy
-        url: "https://www.amazon.com/dp/B079ZJQ7ZK/?coliid=I3RG2XC18XB31U&colid=N0V7TCNP0OPE&psc=1"
-        price: "$47.49"
-        image: zepgal.jpg
-      - name: Zep citrus degreaser, 32 oz
-        note: Spray-size degreaser for everyday cleanup
-        kind: buy
-        url: "https://www.amazon.com/dp/B001PNEVK6/?coliid=IEXA02NA0BKMS&colid=N0V7TCNP0OPE&psc=1"
-        price: "$9.05 each"
-        needs: 5
-        image: zep32.jpg
+# Projects, in the "Suggested" order the list opens with
+projects:
+  - id: locks1
+    title: "Door locks, phase 1: 24/7 member access"
+    area: "Security"
+    designation: "Security - Door locks and installation"
+    art: lock
+    description: "Install badge-access locks on the main doors so members can get in at any hour."
+    buys: "Installation and mounting hardware"
+    note: "Installation only. The lock hardware is its own project."
+    goal: 2073.65
+    lines:
+      - item: "Door survey, fit and installation"
+        qty: 1
+        unit: "service"
+        price: 1350
+        basis: estimate
+        link: "https://www.getkisi.com/blog/breakdown-of-access-control-system-installation-costs"
+        note: "Estimate: 9 h x $150/h for one main door (Kisi: $500-$2,000 per door installed). Replace with installer quote."
+      - item: "Configuration and functional testing"
+        qty: 1
+        unit: "service"
+        price: 500
+        basis: estimate
+        link: "https://www.getkisi.com/blog/breakdown-of-access-control-system-installation-costs"
+        note: "Estimate: low end of Kisi's $500-$2,000 configuration and testing range. Replace with installer quote."
+      - item: "Mounting and door adaptation hardware"
+        qty: 1
+        unit: "allowance"
+        price: 223.65
+        basis: retail
+        link: "https://www.homedepot.com/p/100160916"
+        note: "2 x Carlon SC100RR low-voltage bracket at $2.98 + Southwire 18-4 alarm cable, 500 ft, $217.69 (homedepot.com/p/202316272). Search price Nov 2, 2026. Strike and door-prep parts depend on the installer's survey."
+  - id: move
+    title: "Movers and truck rentals"
+    area: "Offices, conference rooms & phone booths"
+    art: truck
+    description: "Trucks and labor to move the Dojo to 3200 Patrick Henry Dr, Santa Clara."
+    goal: 1887.42
+    donated: 1887.42
+    lines:
+      - item: "Moving trucks and labor"
+        qty: 1
+        unit: "service"
+        price: 1887.42
+        basis: donated
+  - id: webcams
+    title: "Webcams for hybrid meetings"
+    area: "Offices, conference rooms & phone booths"
+    designation: "Offices, conference rooms & phone booths - Logitech C920s webcam"
+    art: webcam
+    description: "HD webcams so remote members can join meetings in the conference rooms."
+    goal: 384.05
+    lines:
+      - item: "Logitech C920s webcams"
+        qty: 5
+        unit: "webcam"
+        price: 76.81
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "B&H"
+          url: "https://www.bhphotovideo.com/c/product/1461727-REG/logitech_960_001257_c920s_hd_pro_webcam.html"
+          name: "Logitech C920s webcam"
+  - id: coffee
+    title: "Coffee for the whole community"
+    area: "Kitchen & breakroom"
+    designation: "Kitchen & breakroom - Coffee machine"
+    art: coffee
+    description: "A commercial brewer so there’s fresh coffee for members and events."
+    goal: 1777
+    lines:
+      - item: "Coffee machine"
+        qty: 1
+        unit: "machine"
+        price: 1777
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "WebstaurantStore"
+          url: "https://www.webstaurantstore.com/curtis-g4gems63a1000-gemini-stainless-steel-satellite-coffee-brewer-120-220v/945G4GEMS.html"
+          name: "Coffee machine"
+  - id: mural1
+    title: "A mural next to the side entrance"
+    area: "Main space"
+    designation: "Main space - Murals & painting"
+    art: mural
+    description: "Commission a local artist to paint the wall by the side entrance."
+    buys: "Paint, primer, brushes and the artist’s fee"
+    note: "The three murals share one palette and about 200 sq. ft. of planning area, so supplies aren’t bought twice."
+    goal: 2563.89
+    donors: 1
+    lines:
+      - item: "BEHR Premium Plus interior eggshell"
+        qty: 2
+        unit: "gallon"
+        price: 37.98
+        basis: retail
+        link: "https://www.homedepot.com/p/204897749"
+        note: "Color palette and coverage TBD. Listed price checked Nov 2, 2026; quantity provisional."
+      - item: "KILZ 2 primer"
+        qty: 0.5
+        unit: "gallon"
+        price: 22.98
+        basis: retail
+        link: "https://www.homedepot.com/p/100096395"
+        note: "Only where the wall needs primer. Listed price checked Nov 2, 2026; quantity provisional. Shared quantity allocation; buy whole containers across projects."
+      - item: "4-piece angled artist brush set AM4044"
+        qty: 1
+        unit: "set"
+        price: 5.47
+        basis: retail
+        link: "https://www.homedepot.com/p/205671666"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Wooster 8-piece Pro Roller Tray Set (includes brush)"
+        qty: 1
+        unit: "kit"
+        price: 25.93
+        basis: retail
+        link: "https://www.homedepot.com/p/319799013"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Wooster 2-inch Shortcut angled brush"
+        qty: 2
+        unit: "brush"
+        price: 6.97
+        basis: retail
+        link: "https://www.homedepot.com/p/339216687"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "ScotchBlue 1.88-inch x 60-yard tape"
+        qty: 1
+        unit: "roll"
+        price: 7.88
+        basis: retail
+        link: "https://www.homedepot.com/p/100550611"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Mixing and cleanup supplies"
+        qty: 1
+        unit: "bundle"
+        price: 23.22
+        basis: retail
+        link: "https://www.homedepot.com/p/202245288"
+        note: "4 x Handy 16 oz paint cup $3.12 + stir sticks 3-pack $1.78 + HDX rags $4.98 + Homer bucket $3.98. Search price Nov 2, 2026."
+      - item: "Artist design and painting"
+        qty: 1
+        unit: "service"
+        price: 2400
+        basis: estimate
+        link: "https://www.homeadvisor.com/cost/painting/paint-a-mural-or-tromp-loeil/"
+        note: "Estimate: 60 sq ft x $30 + 8 h design x $75 (HomeAdvisor $10-$40/sq ft). Ask the artist about a nonprofit rate."
+  - id: sound
+    title: "A sound system for talks and meetups"
+    area: "Main space"
+    designation: "Stage, sound & lighting - Sound equipment"
+    art: speaker
+    description: "Two speakers and a pair of wireless mics, so everyone can hear the speaker and the Q&A."
+    note: "Retail prices seen Nov 2, 2026. Speaker stands are not included yet."
+    goal: 1707
+    lines:
+      - item: "JBL EON715 15-in. powered speaker"
+        qty: 2
+        unit: "speaker"
+        price: 579
+        basis: retail
+        link: "https://www.sweetwater.com/store/detail/EON715"
+        note: "Sweetwater. Speaker stands not included. Search price Nov 2, 2026."
+      - item: "Shure BLX288/PG58 dual wireless handheld mics"
+        qty: 1
+        unit: "set"
+        price: 549
+        basis: retail
+        note: "Price from a PSSL category page, Nov 2, 2026 (Gear Club Direct $659). Product link to be confirmed."
+  - id: projector
+    title: "A projector for classes"
+    area: "Classroom"
+    designation: "Classroom - Projector"
+    art: projector
+    description: "A bright projector so everyone in a workshop can follow along."
+    goal: 702
+    lines:
+      - item: "Projector"
+        qty: 1
+        unit: "projector"
+        price: 702
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "B&H"
+          url: "https://www.bhphotovideo.com/c/product/1824452-REG/viewsonic_pa503hd_4_000_lumen_full_hd.html"
+          name: "Projector"
+          coordinate: true
+  - id: hexwall
+    title: "A glowing hexagon light wall"
+    area: "Main space"
+    art: hex
+    description: "A wall of color-changing hexagon lights for the lounge."
+    goal: 400
+    lines:
+      - item: "Govee Glide Hexa Pro light panels, 10-pack"
+        qty: 2
+        unit: "kit"
+        price: 200
+        basis: estimate
+        note: "Estimate from deal posts: about $199.99 list, often $110 to $190 on sale."
+  - id: uv
+    title: "A UV printer that prints on anything"
+    area: "Main space"
+    art: printer
+    description: "Print full-color designs straight onto wood, metal, acrylic, glass and fabric."
+    note: "xTool runs a donation program for makerspaces that may lower this cost."
+    goal: 2499
+    lines:
+      - item: "xTool O1 Omni Printer, single UV edition"
+        qty: 1
+        unit: "printer"
+        price: 2499
+        basis: retail
+        link: "https://www.xtool.com/products/the-worlds-first-4-in-1-xtool-o1-omni-printer"
+        note: "Manufacturer's list price, Nov 2, 2026. xTool has a donation program for makerspaces."
+  - id: stage
+    title: "A stage for demos and talks"
+    area: "Stage, sound & lighting"
+    designation: "Stage, sound & lighting - New stage"
+    art: stage
+    description: "Build a small stage and light it so speakers, demos and performances can be seen."
+    buys: "Plywood, framing, a finish, assembly and 2 stage lights"
+    note: "Concept allowance for a small modular platform. Size, load rating and assembly design come before purchase."
+    goal: 1949.9
+    lines:
+      - item: "Plytanium 23/32-inch 4 x 8 ft BC sanded plywood"
+        qty: 3
+        unit: "sheet"
+        price: 51.31
+        basis: retail
+        link: "https://www.homedepot.com/p/306666790"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "2 x 4 x 96-inch #2 KD-HT stud"
+        qty: 20
+        unit: "piece"
+        price: 4.25
+        basis: retail
+        link: "https://www.homedepot.com/p/312528776"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Structural connectors and fasteners"
+        qty: 1
+        unit: "bundle"
+        price: 81.13
+        basis: retail
+        link: "https://www.homedepot.com/p/100375389"
+        note: "20 x Simpson A35Z at $1.64 + Simpson SD9 screws 100-pack $16.65 (homedepot.com/p/202071152) + Grip-Rite 3 in. nails 5 lb $31.68 (homedepot.com/p/204959271). Search price Nov 2, 2026."
+      - item: "Stage finish or covering"
+        qty: 1
+        unit: "bundle"
+        price: 49.84
+        basis: retail
+        link: "https://www.homedepot.com/p/306831224"
+        note: "BEHR porch and floor paint, black, 1 gal $39.98 + Wooster 4-piece roller set $9.86 (homedepot.com/p/203150924). Search price Nov 2, 2026."
+      - item: "Stage design and assembly"
+        qty: 1
+        unit: "service"
+        price: 1360
+        basis: estimate
+        link: "https://www.thumbtack.com/ca/san-jose/carpentry"
+        note: "Estimate: 16 h x $85/h (4 h design, 12 h assembly; Thumbtack San Jose finish carpenters about $60/h)."
+      - item: "Stage lighting"
+        qty: 2
+        unit: "light"
+        price: 110
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "Sweetwater"
+          url: "https://www.sweetwater.com/store/detail/SlimPAR56ILS--chauvet-dj-slimpar-56-ils-rgb-par-fixture"
+          name: "Stage lighting"
+  - id: water
+    title: "Filtered water on tap"
+    area: "Kitchen & breakroom"
+    designation: "Kitchen & breakroom - Water machine"
+    art: water
+    description: "A hot and cold filtered water cooler, so no more bottled water."
+    goal: 582
+    lines:
+      - item: "Water machine"
+        qty: 1
+        unit: "machine"
+        price: 582
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "ProDrinkingFountains.com"
+          url: "https://www.prodrinkingfountains.com/global-water-g3f-hot-cold-water-cooler/"
+          name: "Water machine"
+  - id: tvs
+    title: "TVs for the conference rooms"
+    area: "Offices, conference rooms & phone booths"
+    art: tv
+    description: "Screens so teams can present and join video calls."
+    goal: 2000
+    donated: 1200
+    donors: 1
+    lines:
+      - item: "TVs"
+        qty: 5
+        unit: "TV"
+        price: 400
+        basis: listed
+        note: "$1,200 already donated. Website-listed amount; not independently verified."
+  - id: couches
+    title: "Comfy couches for the lounge"
+    area: "Main space"
+    designation: "Main space - Plush couches and chairs"
+    art: couch
+    description: "Three sofas so members have a place to relax between sessions."
+    note: "Retail prices seen Nov 2, 2026."
+    goal: 2847
+    lines:
+      - item: "IKEA KIVIK sofa"
+        qty: 3
+        unit: "sofa"
+        price: 949
+        basis: retail
+        link: "https://www.ikea.com/us/en/p/kivik-sofa-tallmyra-white-black-s79499713"
+        note: "Search price Nov 2, 2026."
+  - id: wiring
+    title: "Power to every shared desk"
+    area: "Main space"
+    designation: "Main space - Electricians to wire the main space desks"
+    art: bolt
+    description: "Electricians to run outlets to the shared desks in the main space."
+    buys: "Cable raceway, outlets, wire and an electrician"
+    note: "The desk count, circuits, cable routes and electrical quote are not known yet. Quantities below are illustrative."
+    goal: 4328.61
+    lines:
+      - item: "Cable raceway and desk cable management"
+        qty: 10
+        unit: "10-ft section"
+        price: 12.98
+        basis: retail
+        link: "https://www.homedepot.com/p/100144606"
+        note: "Wiremold 700 series raceway, 10 ft, white. Desk-side trays not included. Search price Nov 2, 2026."
+      - item: "Boxes, receptacles and faceplates"
+        qty: 10
+        unit: "location"
+        price: 15.83
+        basis: retail
+        link: "https://www.homedepot.com/p/202264869"
+        note: "Per location: Wiremold BW35 box $10.28 + Leviton CBR20 20 A receptacle $4.60 (homedepot.com/p/202066702) + Leviton 88003 plate $0.95 (homedepot.com/p/100025171). Confirm the plate fits the box."
+      - item: "Wire, connectors and mounting supplies"
+        qty: 1
+        unit: "bundle"
+        price: 295.51
+        basis: retail
+        link: "https://www.homedepot.com/p/202750268"
+        note: "3 x Cerrowire 12 AWG THHN, 100 ft, $90 (black, white, green) + Ideal connector jar $17.98 (homedepot.com/p/315669866) + E-Z Ancor anchors $7.53. Search price Nov 2, 2026."
+      - item: "Electrician layout, installation and testing"
+        qty: 1
+        unit: "service"
+        price: 3120
+        basis: estimate
+        link: "https://homeguide.com/costs/cost-to-install-electrical-outlet"
+        note: "Estimate: 24 h x $130/h (HomeGuide $50-$130/h; Thumbtack San Jose about $210 per outlet). Replace with electrician quote."
+      - item: "Permit and inspection, if required"
+        qty: 1
+        unit: "service"
+        price: 625
+        basis: estimate
+        link: "https://www.santaclaraca.gov/home/showpublisheddocument/89386/639192082493300000"
+        note: "Santa Clara FY26/27 fee schedule: about $357 minimum (trade $244 + issuance $101 + 3.37% tech fee); $625 allows for plan review and surcharge."
+  - id: evtables
+    title: "Tables for our events"
+    area: "Main space"
+    art: tables
+    description: "Fifteen folding tables that seat about 100 people for meetups and hackathons."
+    note: "Retail prices seen Nov 2, 2026."
+    goal: 1199.7
+    lines:
+      - item: "Lifetime 6-ft commercial folding table"
+        qty: 15
+        unit: "table"
+        price: 79.98
+        basis: retail
+        link: "https://www.samsclub.com/p/6-banquet-table-commerical-quality/prod6910044"
+        note: "Sam's Club. Seats about 100 at 6 to 8 per table. Search price Nov 2, 2026."
+  - id: lab
+    title: "3D printing for the prototype lab"
+    area: "Prototype lab"
+    art: printer3d
+    description: "A 3D printer and a starter range of filament so members can prototype on site."
+    buys: "A 3D printer and 14 rolls and packs of filament"
+    goal: 824.96
+    lines:
+      - item: "ELEGOO Centauri Carbon 2 Combo printer"
+        qty: 1
+        unit: "printer"
+        price: 438
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "Elegoo"
+          url: "https://us.elegoo.com/products/centauri-carbon-2-combo"
+          name: "ELEGOO Centauri Carbon 2 Combo 3D printer"
+          coordinate: true
+      - item: "Filament 4 kg: pink, purple, sky blue, neon green"
+        qty: 2
+        unit: "pack"
+        price: 42.87
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          url: "https://www.amazon.com/dp/B0F62G6L9G/?coliid=I3GQ9JLVG06L7G&colid=N0V7TCNP0OPE&psc=1"
+          name: "ELEGOO PLA+ filament 4 kg: pink, purple, sky blue, neon green"
+      - item: "Filament 1 kg: red, yellow, orange, neon green"
+        qty: 8
+        unit: "spool"
+        price: 16.45
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "ELEGOO"
+          url: "https://us.elegoo.com/collections/filaments/products/elegoo-pla-plus-3d-printer-filament-1-75mm-colored-1kg"
+          name: "ELEGOO PLA+ filament, 1 kg spools: red, yellow, orange, neon green"
+      - item: "Filament 4 kg: black, white, red, dark blue"
+        qty: 2
+        unit: "pack"
+        price: 42.87
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          url: "https://www.amazon.com/dp/B0C7GD4STF/?coliid=I10K0YOZUKSG9R&colid=N0V7TCNP0OPE&psc=1"
+          name: "ELEGOO PLA+ filament 4 kg: black, white, red, dark blue"
+      - item: "Filament 4 kg: black and white"
+        qty: 2
+        unit: "pack"
+        price: 41.94
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          url: "https://www.amazon.com/dp/B0CHS79BGL/?coliid=I2RDQXRXMC12L0&colid=N0V7TCNP0OPE&psc=1"
+          name: "ELEGOO PLA+ filament 4 kg: black & white"
+  - id: plants
+    title: "Plants for the main space"
+    area: "Main space"
+    designation: "Main space - Plants & pots"
+    art: plant
+    description: "Indoor plants and planters to bring some green into the room."
+    buys: "12 plants with planters, potting mix and care supplies"
+    note: "Planning example: 12 small and medium indoor plants with matching planters."
+    goal: 900
+    lines:
+      - item: "Costa Farms pothos with 6-inch self-watering planter"
+        qty: 12
+        unit: "plant + planter"
+        price: 27.82
+        basis: retail
+        link: "https://www.homedepot.com/p/318755447"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Miracle-Gro indoor potting mix 6 qt"
+        qty: 2
+        unit: "bag"
+        price: 5.97
+        basis: retail
+        link: "https://www.homedepot.com/p/336426131"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Vigoro 1.7 L watering can"
+        qty: 1
+        unit: "can"
+        price: 3.97
+        basis: retail
+        link: "https://www.homedepot.com/p/330266820"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Plant-care supplies"
+        qty: 1
+        unit: "bundle"
+        price: 35.42
+        basis: retail
+        link: "https://www.homedepot.com/p/336352033"
+        note: "Miracle-Gro indoor plant food 8 oz $9.47 + Bonide neem oil 32 oz $11.97 (homedepot.com/p/203528194) + Fiskars 6 in. snips $13.98 (homedepot.com/p/329837739). Checked Nov 2, 2026."
+  - id: sign
+    title: "A sign so people can find us"
+    area: "Main space"
+    art: sign
+    description: "A bright LED sign out front and small screens over the doors showing which room is which."
+    note: "Retail prices seen Nov 2, 2026."
+    goal: 1823.04
+    lines:
+      - item: "P5 full-color outdoor LED sign, 65 x 33.5 in."
+        qty: 1
+        unit: "sign"
+        price: 1583.1
+        basis: retail
+        note: "Walmart marketplace seller, was $1,699. Search price Nov 2, 2026; product link to be confirmed."
+      - item: "15 x 4 in. programmable LED door panel"
+        qty: 6
+        unit: "panel"
+        price: 39.99
+        basis: retail
+        link: "https://www.homedepot.com/p/330238022"
+        note: "Room-status or name signs over doors. Home Depot third-party seller. Search price Nov 2, 2026."
+  - id: printer
+    title: "A printer members can share"
+    area: "Main space"
+    designation: "Main space - Brother MFC-L3780CDW color printer"
+    art: printer
+    description: "A Brother color printer and scanner for everyone in the space."
+    goal: 626
+    lines:
+      - item: "Brother color printer"
+        qty: 1
+        unit: "printer"
+        price: 626
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "Brother"
+          url: "https://www.brother-usa.com/p/laser-printers/MFCL3780CDW"
+          name: "Brother MFC-L3780CDW color printer"
+  - id: laser
+    title: "A laser cutter for the shop"
+    area: "Main space"
+    art: laser
+    description: "Cut and engrave wood, acrylic and leather for members’ projects."
+    note: "Needs ventilation. The matching air purifier adds $899."
+    goal: 2499
+    lines:
+      - item: "Bambu Lab R1 55W laser cutter and engraver"
+        qty: 1
+        unit: "laser"
+        price: 2499
+        basis: retail
+        note: "Price from launch coverage; Bambu store page not checked. Needs ventilation; the matching air purifier adds $899."
+  - id: cabinets
+    title: "Kitchen cabinets and a counter"
+    area: "Kitchen & breakroom"
+    designation: "Kitchen & breakroom - Kitchen buildout"
+    art: cabinet
+    description: "Base cabinets and a countertop so the kitchen has storage and prep space."
+    buys: "Two base cabinets, a countertop, trim and installation"
+    note: "Planning example: two 30-inch base cabinets and about 5 feet of counter. Measure before buying."
+    goal: 1780.18
+    lines:
+      - item: "Hampton Bay 30-inch base cabinet KB30-SW"
+        qty: 2
+        unit: "cabinet"
+        price: 258
+        basis: retail
+        link: "https://www.homedepot.com/p/100545475"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Hampton Bay 6-ft Tuscan Romano countertop"
+        qty: 1
+        unit: "6-ft section"
+        price: 139
+        basis: retail
+        link: "https://www.homedepot.com/p/312880443"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Fillers, toe kick and trim"
+        qty: 1
+        unit: "bundle"
+        price: 139.94
+        basis: retail
+        link: "https://www.homedepot.com/p/100533083"
+        note: "Satin White filler KAFS330-SW $38.98 + toe kick KATK-SW $40.98 (homedepot.com/p/100544050) + base molding KAMBSX-SW $59.98 (homedepot.com/p/205437772). Match the cabinet finish. Checked Nov 2, 2026."
+      - item: "Screws, shims and caulk"
+        qty: 1
+        unit: "bundle"
+        price: 25.24
+        basis: retail
+        link: "https://www.homedepot.com/p/203525221"
+        note: "GRK cabinet screws 100-pack $17.98 + composite shims 12-pack $2.28 (homedepot.com/p/301757699) + DAP Alex Fast Dry caulk $4.98 (homedepot.com/p/100634323). Search price Nov 2, 2026."
+      - item: "Cabinet and countertop installation"
+        qty: 1
+        unit: "service"
+        price: 960
+        basis: estimate
+        link: "https://homeguide.com/costs/cabinet-installation-cost"
+        note: "Estimate: 12 h x $80/h (8 h cabinets, 4 h countertop; HomeGuide $40-$80/h). No sink cutout assumed. Replace with installer quote."
+  - id: chairs
+    title: "Cozy chairs for the lounge"
+    area: "Main space"
+    designation: "Main space - Plush couches and chairs"
+    art: chair
+    description: "Four armchairs with ottomans to go with the lounge couches."
+    note: "Retail prices seen Nov 2, 2026."
+    goal: 1596
+    lines:
+      - item: "IKEA STRANDMON armchair and ottoman"
+        qty: 4
+        unit: "chair"
+        price: 399
+        basis: retail
+        link: "https://www.ikea.com/us/en/p/strandmon-armchair-and-ottoman-nordvalla-dark-gray-s19487874/"
+        note: "Search price Nov 2, 2026."
+  - id: tables
+    title: "Tables for hands-on workshops"
+    area: "Classroom"
+    designation: "Classroom - Classroom tables"
+    art: tables
+    description: "Flip-top mobile tables so the classroom can switch between talks and builds."
+    goal: 3621
+    lines:
+      - item: "Classroom tables, set of 4"
+        qty: 3
+        unit: "set"
+        price: 1207
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          store: "Wayfair"
+          url: "https://www.wayfair.com/shop-office-spaces/pdp/latitude-run-4-pcs-flip-top-mobile-training-table-for-office-w117497571.html"
+          name: "Classroom tables"
+  - id: prep
+    title: "Prep tables for the kitchen"
+    area: "Main space"
+    designation: "Kitchen & breakroom - general"
+    art: tables
+    description: "Two stainless work tables for food prep and catering at events."
+    note: "Retail prices seen Nov 2, 2026."
+    goal: 671.98
+    lines:
+      - item: "Regency 30 x 72 in. stainless work table with undershelf"
+        qty: 2
+        unit: "table"
+        price: 335.99
+        basis: retail
+        link: "https://www.webstaurantstore.com/regency-30-x-72-16-gauge-stainless-steel-commercial-work-table-with-4-backsplash-and-undershelf/600TSB3072S.html"
+        note: "WebstaurantStore; list price $359.99. Search price Nov 2, 2026."
+  - id: cameras
+    title: "Cameras to keep the Dojo safe"
+    area: "Security"
+    designation: "Security - Rhombus camera"
+    art: camera
+    description: "Eight Rhombus cameras so members can look after the space together."
+    goal: 4800
+    lines:
+      - item: "Rhombus cameras"
+        qty: 8
+        unit: "camera"
+        price: 600
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+  - id: walls
+    title: "Walls that move"
+    area: "Main space"
+    designation: "Main space - Movable walls"
+    art: wall
+    description: "Rolling partitions to split the main space for events and quiet work."
+    note: "Retail prices seen Nov 2, 2026. These walls are not soundproof."
+    goal: 1382.36
+    lines:
+      - item: "Versare StraightWall mobile partition, 72 in. tall"
+        qty: 4
+        unit: "wall"
+        price: 345.59
+        basis: retail
+        link: "https://www.quill.com/cubicles-panel-systems/cbc/9.html?page=10"
+        note: "Quill category page. Not soundproof. Search price Nov 2, 2026."
+  - id: mural3
+    title: "A mural on the breakroom wall"
+    area: "Main space"
+    designation: "Main space - Murals & painting"
+    art: mural
+    description: "A second local artist paints the breakroom wall."
+    buys: "Paint, primer, brushes and the artist’s fee"
+    note: "Uses the detail brush set bought for the side-entrance mural."
+    goal: 2558.42
+    lines:
+      - item: "BEHR Premium Plus interior eggshell"
+        qty: 2
+        unit: "gallon"
+        price: 37.98
+        basis: retail
+        link: "https://www.homedepot.com/p/204897749"
+        note: "Color palette and coverage TBD. Listed price checked Nov 2, 2026; quantity provisional."
+      - item: "KILZ 2 primer"
+        qty: 0.5
+        unit: "gallon"
+        price: 22.98
+        basis: retail
+        link: "https://www.homedepot.com/p/100096395"
+        note: "Only where the wall needs primer. Listed price checked Nov 2, 2026; quantity provisional. Shared quantity allocation; buy whole containers across projects."
+      - item: "Wooster 8-piece Pro Roller Tray Set (includes brush)"
+        qty: 1
+        unit: "kit"
+        price: 25.93
+        basis: retail
+        link: "https://www.homedepot.com/p/319799013"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Wooster 2-inch Shortcut angled brush"
+        qty: 2
+        unit: "brush"
+        price: 6.97
+        basis: retail
+        link: "https://www.homedepot.com/p/339216687"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "ScotchBlue 1.88-inch x 60-yard tape"
+        qty: 1
+        unit: "roll"
+        price: 7.88
+        basis: retail
+        link: "https://www.homedepot.com/p/100550611"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Mixing and cleanup supplies"
+        qty: 1
+        unit: "bundle"
+        price: 23.22
+        basis: retail
+        link: "https://www.homedepot.com/p/202245288"
+        note: "4 x Handy 16 oz paint cup $3.12 + stir sticks 3-pack $1.78 + HDX rags $4.98 + Homer bucket $3.98. Search price Nov 2, 2026."
+      - item: "Artist design and painting"
+        qty: 1
+        unit: "service"
+        price: 2400
+        basis: estimate
+        link: "https://www.homeadvisor.com/cost/painting/paint-a-mural-or-tromp-loeil/"
+        note: "Estimate: 60 sq ft x $30 + $600 design (HomeAdvisor $10-$40/sq ft). Ask the artist about a nonprofit rate."
+  - id: meeting
+    title: "Furnish three meeting rooms"
+    area: "Main space"
+    designation: "Offices, conference rooms & phone booths - Conference room buildouts"
+    art: conftable
+    description: "A table, eight chairs and a big whiteboard in each of three meeting rooms."
+    note: "Retail prices seen Nov 2, 2026. The chair price is a sale price (regular $179.99)."
+    goal: 4606.29
+    lines:
+      - item: "Tribesigns 8-ft conference table"
+        qty: 3
+        unit: "table"
+        price: 268.42
+        basis: retail
+        link: "https://www.homedepot.com/p/318596553"
+        note: "One per room. Search price Nov 2, 2026."
+      - item: "Staples Essentials fabric task chair"
+        qty: 24
+        unit: "chair"
+        price: 99.99
+        basis: retail
+        note: "Staples UN56947, 8 per room. Sale price; regular $179.99. Search price Nov 2, 2026."
+      - item: "Quartet Prestige 2 8 x 4 ft whiteboard"
+        qty: 3
+        unit: "board"
+        price: 467.09
+        basis: retail
+        link: "https://www.staples.com/quartet-prestige-2-total-erase-dry-erase-whiteboard-aluminum-frame-8-x-4-te548ap2/product_219858"
+        note: "One per room. Search price Nov 2, 2026."
+  - id: plumbing
+    title: "Water lines for coffee and filtered water"
+    area: "Kitchen & breakroom"
+    designation: "Kitchen & breakroom - Kitchen buildout"
+    art: sink
+    description: "Plumbing to connect the coffee brewer and the water cooler."
+    buys: "Supply tubing, shutoff valves, fittings and a plumber"
+    note: "Assumes two nearby appliance hookups; the route, fittings and machine requirements are still to be confirmed."
+    goal: 1520
+    lines:
+      - item: "Potable-water supply tubing"
+        qty: 2
+        unit: "25-ft coil"
+        price: 5.48
+        basis: retail
+        link: "https://www.homedepot.com/p/336797063"
+        note: "Everbilt 1/4 in. OD poly tubing, 25 ft. Check each appliance's inlet size first. Search price Nov 2, 2026."
+      - item: "Appliance shutoff valves"
+        qty: 2
+        unit: "valve"
+        price: 10.23
+        basis: retail
+        link: "https://www.homedepot.com/p/205359713"
+        note: "BrassCraft G2CR09X C1 quarter-turn valve, 1/2 in. x 1/4 in. compression. Search price Nov 2, 2026."
+      - item: "Adapters and fittings"
+        qty: 1
+        unit: "bundle"
+        price: 32.65
+        basis: retail
+        link: "https://www.homedepot.com/p/325997400"
+        note: "SharkBiteMax 1/2 in. tee $15.74 + 2 x Everbilt 1/4 in. compression x MIP adapter $6.17 (homedepot.com/p/207176793) + Everbilt 1/4 in. coupling $4.57 (homedepot.com/p/314993576). Search price Nov 2, 2026."
+      - item: "Mounting clips and sealant"
+        qty: 1
+        unit: "bundle"
+        price: 16.68
+        basis: retail
+        link: "https://www.homedepot.com/p/100158293"
+        note: "Gardner Bender clamps 18-pack $1.74 + Blue Monster PTFE tape $3.96 (homedepot.com/p/306136345) + GE Silicone 2 caulk $10.98 (homedepot.com/p/317742602). Search price Nov 2, 2026."
+      - item: "Plumber installation and leak testing"
+        qty: 1
+        unit: "service"
+        price: 600
+        basis: estimate
+        link: "https://homeguide.com/costs/refrigerator-water-line-installation-cost"
+        note: "Estimate: 4 h x $150/h (HomeGuide $75-$150/h; Thumbtack San Jose $45-$165/h). Confirm backflow, filtration and drainage. Replace with plumber quote."
+  - id: lockhw
+    title: "Smart locks for eight doors"
+    area: "Security"
+    designation: "Security - Door locks and installation"
+    art: lock
+    description: "The lock hardware that both installation phases put on the doors."
+    goal: 4000
+    lines:
+      - item: "Door locks"
+        qty: 8
+        unit: "lock"
+        price: 500
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+  - id: kpaint
+    title: "Paint the kitchen"
+    area: "Kitchen & breakroom"
+    designation: "Kitchen & breakroom - Kitchen buildout"
+    art: paint
+    description: "Fresh paint for about 300 sq. ft. of kitchen wall."
+    buys: "Paint, primer, tools and painting labor"
+    note: "Assumes about 300 sq. ft. of paintable wall and two finish coats."
+    goal: 1254.04
+    lines:
+      - item: "BEHR Premium Plus interior eggshell"
+        qty: 2
+        unit: "gallon"
+        price: 37.98
+        basis: retail
+        link: "https://www.homedepot.com/p/204897749"
+        note: "Color palette and coverage TBD. Listed price checked Nov 2, 2026; quantity provisional."
+      - item: "KILZ 2 primer"
+        qty: 1
+        unit: "gallon"
+        price: 22.98
+        basis: retail
+        link: "https://www.homedepot.com/p/100096395"
+        note: "Only where the wall needs primer. Listed price checked Nov 2, 2026; quantity provisional."
+      - item: "Wooster 8-piece Pro Roller Tray Set (includes brush)"
+        qty: 1
+        unit: "kit"
+        price: 25.93
+        basis: retail
+        link: "https://www.homedepot.com/p/319799013"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Wooster 2-inch Shortcut angled brush"
+        qty: 1
+        unit: "brush"
+        price: 6.97
+        basis: retail
+        link: "https://www.homedepot.com/p/339216687"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "ScotchBlue 1.88-inch x 60-yard tape"
+        qty: 2
+        unit: "roll"
+        price: 7.88
+        basis: retail
+        link: "https://www.homedepot.com/p/100550611"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Everbilt 9 x 12 ft canvas drop cloth"
+        qty: 1
+        unit: "cloth"
+        price: 34.98
+        basis: retail
+        link: "https://www.homedepot.com/p/203737050"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Patch and sanding supplies"
+        qty: 1
+        unit: "bundle"
+        price: 21.46
+        basis: retail
+        link: "https://www.homedepot.com/p/100155689"
+        note: "DAP DryDex 32 oz $11.48 + 3M sanding sponge 2-pack $5.50 (homedepot.com/p/202074117) + Anvil putty knife 3-pack $4.48 (homedepot.com/p/326144787). Search price Nov 2, 2026."
+      - item: "Preparation and painting labor"
+        qty: 1
+        unit: "service"
+        price: 1050
+        basis: estimate
+        link: "https://www.fixr.com/costs/painter"
+        note: "Estimate: 300 sq ft x $3.50 (about 14 h x $75/h; Fixr $1.50-$3.50/sq ft). $0 if volunteers paint."
+  - id: locks2
+    title: "Door locks, phase 2: private offices and the Hive"
+    area: "Security"
+    designation: "Security - Door locks and installation"
+    art: lock
+    description: "Install locks on the private offices and the Hive so teams can secure their own space."
+    buys: "Installation, commissioning and mounting hardware"
+    note: "Phase 2 scope and door count are not specified yet."
+    goal: 5231.37
+    lines:
+      - item: "Remaining door installation"
+        qty: 1
+        unit: "service"
+        price: 4000
+        basis: estimate
+        link: "https://www.getkisi.com/access-control-facility/door-access-control-system-price"
+        note: "Estimate: 8 doors x $500, the low end of Kisi's $500-$1,500 per door with existing locks. Replace with installer quote."
+      - item: "Access-system commissioning and handover"
+        qty: 1
+        unit: "service"
+        price: 1200
+        basis: estimate
+        link: "https://www.getkisi.com/access-control-facility/door-access-control-system-price"
+        note: "Estimate: 8 h x $150/h. Replace with installer quote."
+      - item: "Additional mounting hardware"
+        qty: 1
+        unit: "allowance"
+        price: 31.37
+        basis: retail
+        link: "https://www.homedepot.com/p/100160916"
+        note: "8 x Carlon SC100RR bracket at $2.98 + E-Z Ancor anchors 25-pack $7.53 (homedepot.com/p/100133106); reuses the phase 1 cable. Search price Nov 2, 2026."
+  - id: conf
+    title: "Paint the five conference rooms"
+    area: "Main space"
+    designation: "Main space - Murals & painting"
+    art: paint
+    description: "Fresh paint in all five conference rooms."
+    buys: "Paint, primer, tools and painting for five rooms"
+    note: "Assumes about 300 sq. ft. of wall per room and two finish coats. Tools are shared across rooms."
+    goal: 5895.71
+    lines:
+      - item: "BEHR Premium Plus interior eggshell"
+        qty: 10
+        unit: "gallon"
+        price: 37.98
+        basis: retail
+        link: "https://www.homedepot.com/p/204897749"
+        note: "Color palette and coverage TBD. Listed price checked Nov 2, 2026; quantity provisional."
+      - item: "KILZ 2 primer"
+        qty: 2
+        unit: "gallon"
+        price: 22.98
+        basis: retail
+        link: "https://www.homedepot.com/p/100096395"
+        note: "Only where the wall needs primer. Listed price checked Nov 2, 2026; quantity provisional."
+      - item: "Wooster 8-piece Pro Roller Tray Set (includes brush)"
+        qty: 2
+        unit: "kit"
+        price: 25.93
+        basis: retail
+        link: "https://www.homedepot.com/p/319799013"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Wooster 2-inch Shortcut angled brush"
+        qty: 3
+        unit: "brush"
+        price: 6.97
+        basis: retail
+        link: "https://www.homedepot.com/p/339216687"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "ScotchBlue 1.88-inch x 60-yard tape"
+        qty: 6
+        unit: "roll"
+        price: 7.88
+        basis: retail
+        link: "https://www.homedepot.com/p/100550611"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Everbilt 9 x 12 ft canvas drop cloth"
+        qty: 2
+        unit: "cloth"
+        price: 34.98
+        basis: retail
+        link: "https://www.homedepot.com/p/203737050"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Patch and sanding supplies"
+        qty: 1
+        unit: "bundle"
+        price: 29.94
+        basis: retail
+        link: "https://www.homedepot.com/p/100155689"
+        note: "DAP DryDex $11.48 + 3M sanding sponge 3-pack $8.48 (homedepot.com/p/203212461) + 3M sponge 2-pack $5.50 + Anvil putty knife 3-pack $4.48. Search price Nov 2, 2026."
+      - item: "Preparation and painting for five rooms"
+        qty: 1
+        unit: "service"
+        price: 5250
+        basis: estimate
+        link: "https://www.fixr.com/costs/painter"
+        note: "Estimate: 1,500 sq ft x $3.50 (about 70 h x $75/h; Fixr $1.50-$3.50/sq ft). $0 if volunteers paint."
+  - id: cleaning
+    title: "Kitchen cleaning supplies"
+    area: "Kitchen & breakroom"
+    art: spray
+    description: "Degreaser to keep the shared kitchen clean."
+    goal: 92.74
+    lines:
+      - item: "Zep degreaser, gallon bottles, case of 4"
+        qty: 1
+        unit: "case"
+        price: 47.49
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          url: "https://www.amazon.com/dp/B079ZJQ7ZK/?coliid=I3RG2XC18XB31U&colid=N0V7TCNP0OPE&psc=1"
+          name: "Zep citrus degreaser, 1 gallon (case of 4)"
+      - item: "Zep degreaser, 32-ounce bottles"
+        qty: 5
+        unit: "bottle"
+        price: 9.05
+        basis: listed
+        note: "Website-listed amount; not independently verified."
+        gift:
+          url: "https://www.amazon.com/dp/B001PNEVK6/?coliid=IEXA02NA0BKMS&colid=N0V7TCNP0OPE&psc=1"
+          name: "Zep citrus degreaser, 32 oz"
+  - id: mural2
+    title: "A large mural along the window wall"
+    area: "Main space"
+    designation: "Main space - Murals & painting"
+    art: mural
+    description: "One signature mural along the main space’s window wall."
+    buys: "Paint, primer, drop cloths, prep supplies and the artist’s fee"
+    note: "This mural carries the shared drop cloths and prep supplies for all three murals."
+    goal: 4547.97
+    lines:
+      - item: "BEHR Premium Plus interior eggshell"
+        qty: 4
+        unit: "gallon"
+        price: 37.98
+        basis: retail
+        link: "https://www.homedepot.com/p/204897749"
+        note: "Color palette and coverage TBD. Listed price checked Nov 2, 2026; quantity provisional."
+      - item: "KILZ 2 primer"
+        qty: 1
+        unit: "gallon"
+        price: 22.98
+        basis: retail
+        link: "https://www.homedepot.com/p/100096395"
+        note: "Only where the wall needs primer. Listed price checked Nov 2, 2026; quantity provisional."
+      - item: "Wooster 8-piece Pro Roller Tray Set (includes brush)"
+        qty: 1
+        unit: "kit"
+        price: 25.93
+        basis: retail
+        link: "https://www.homedepot.com/p/319799013"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Wooster 2-inch Shortcut angled brush"
+        qty: 2
+        unit: "brush"
+        price: 6.97
+        basis: retail
+        link: "https://www.homedepot.com/p/339216687"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "ScotchBlue 1.88-inch x 60-yard tape"
+        qty: 2
+        unit: "roll"
+        price: 7.88
+        basis: retail
+        link: "https://www.homedepot.com/p/100550611"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Everbilt 9 x 12 ft canvas drop cloth"
+        qty: 2
+        unit: "cloth"
+        price: 34.98
+        basis: retail
+        link: "https://www.homedepot.com/p/203737050"
+        note: "Listed price checked Nov 2, 2026; confirm quantity and local availability."
+      - item: "Shared wall preparation supplies"
+        qty: 1
+        unit: "bundle"
+        price: 24.26
+        basis: retail
+        link: "https://www.homedepot.com/p/205491255"
+        note: "Savogran TSP substitute $7.28 + DAP DryDex $11.48 + 3M sanding sponge $5.50. Search price Nov 2, 2026."
+      - item: "Mixing and cleanup supplies"
+        qty: 1
+        unit: "bundle"
+        price: 23.22
+        basis: retail
+        link: "https://www.homedepot.com/p/202245288"
+        note: "4 x Handy 16 oz paint cup $3.12 + stir sticks 3-pack $1.78 + HDX rags $4.98 + Homer bucket $3.98. Search price Nov 2, 2026."
+      - item: "Artist design and painting"
+        qty: 1
+        unit: "service"
+        price: 4200
+        basis: estimate
+        link: "https://www.homeadvisor.com/cost/painting/paint-a-mural-or-tromp-loeil/"
+        note: "Estimate: 120 sq ft x $30 + $600 design (HomeAdvisor $10-$40/sq ft). Ask the artist about a nonprofit rate."
+  - id: network
+    title: "Wi-Fi and network"
+    area: "Internet coverage"
+    art: wifi
+    description: "Volunteers did the installation, and the Wi-Fi and switching are paid for."
+    goal: 12795.74
+    donated: 12795.74
+    donors: 3
+    lines:
+      - item: "Installation labor"
+        qty: 1
+        unit: "service"
+        price: 9025
+        basis: volunteers
+        note: "Cable routing, access-point mounting, switch setup and coverage testing"
+      - item: "UniFi U7 Pro Max access points"
+        qty: 3
+        unit: "access point"
+        price: 337
+        basis: donated
+      - item: "UniFi U7 Pro access points"
+        qty: 5
+        unit: "access point"
+        price: 228
+        basis: donated
+      - item: "UniFi Cloud Gateway Fiber"
+        qty: 1
+        unit: "gateway"
+        price: 337
+        basis: donated
+      - item: "UniFi Switch Pro 24 PoE Gen2"
+        qty: 1
+        unit: "switch"
+        price: 845.08
+        basis: donated
+      - item: "Battery backup"
+        qty: 1
+        unit: "unit"
+        price: 263
+        basis: donated
+      - item: "24-port patch panels"
+        qty: 2
+        unit: "panel"
+        price: 37.4
+        basis: donated
+      - item: "Cat6A keystone jacks, 25-pack"
+        qty: 1
+        unit: "pack"
+        price: 99.86
+        basis: donated
 
-  - name: Classroom
-    description: Tables, presentation tools, and classroom supplies.
-    items:
-      - name: Projector
-        note: ViewSonic PA503HD
-        kind: buy
-        url: "https://www.bhphotovideo.com/c/product/1824452-REG/viewsonic_pa503hd_4_000_lumen_full_hd.html"
-        store: B&H
-        price: "$702"
-        coordinate: true
-        image: projector.webp
-      - name: Classroom tables
-        note: Latitude Run flip-top mobile training tables (set of 4)
-        kind: buy
-        url: "https://www.wayfair.com/shop-office-spaces/pdp/latitude-run-4-pcs-flip-top-mobile-training-table-for-office-w117497571.html"
-        store: Wayfair
-        price: "$1,207 per set"
-        needs: 3
-        priority: 5
-        image: tables.jpg
-
-  - name: Main space
-    description: Shared furniture, flexible spaces, and finishing touches.
-    items:
-      - name: Main space desks with outlets
-        kind: fund
-        image: icon:desk
-      - name: Electricians to wire the main space desks
-        kind: fund
-        amount: "$4,000"
-        priority: 7
-        image: icon:bolt
-      - name: Power drops
-        note: Wired by an electrician
-        kind: fund
-        image: icon:bolt
-      - name: Movable walls
-        kind: fund
-        image: icon:wall
-      - name: Plush couches and chairs
-        note: All items must be approved
-        kind: contact
-        image: icon:couch
-      - name: Plants & pots
-        note: ZZ plants, pothos, and other suitable plants
-        kind: fund
-        amount: "$900"
-        image: icon:plant
-      - name: Murals & painting
-        note: Paint and supplies for the walls, plus murals by local artists to make the space ours.
-        kind: fund
-        amount: "$5,000"
-        priority: 3
-        image: icon:paint
-      - name: Brother MFC-L3780CDW color printer
-        note: Color all-in-one with duplex print and scan
-        kind: buy
-        url: "https://www.brother-usa.com/p/laser-printers/MFCL3780CDW"
-        store: Brother
-        price: "$626"
-        image: printer.jpg
-
-  - name: Stage, sound & lighting
-    description: A new stage, sound equipment, and lighting.
-    items:
-      - name: New stage
-        note: Materials to build the stage
-        kind: fund
-        amount: "$1,000"
-        image: icon:stage
-      - name: Stage lighting
-        note: Chauvet DJ SlimPAR 56 ILS
-        kind: buy
-        url: "https://www.sweetwater.com/store/detail/SlimPAR56ILS--chauvet-dj-slimpar-56-ils-rgb-par-fixture"
-        store: Sweetwater
-        price: "$110 each"
-        needs: 2
-        image: stagelight.jpg
-      - name: Sound equipment
-        kind: fund
-        amount: TBD
-        image: icon:speaker
-
-  - name: Offices, conference rooms & phone booths
-    description: Room buildouts and places for private calls.
-    items:
-      - name: Office buildouts
-        kind: fund
-        image: icon:office
-      - name: Conference room buildouts
-        kind: fund
-        image: icon:confroom
-      - name: Phone booths
-        note: Used acoustic booths from A Better Source. Every listing was sold out on October 6 and stock changes weekly, so chip in and we will buy when one appears, or coordinate with us if you spot one.
-        kind: fund
-        amount: About $3,300 each
-        url: "https://www.abettersource.com/furniture/privacy-booths-used-furniture/"
-        store: Better Source
-        coordinate: true
-        image: icon:booth
-      - name: Logitech C920s webcam
-        note: HD webcam for conference rooms
-        kind: buy
-        url: "https://www.bhphotovideo.com/c/product/1461727-REG/logitech_960_001257_c920s_hd_pro_webcam.html"
-        store: B&H
-        price: "$76.81"
-        needs: 2
-        image: webcam.jpg
-
-  - name: Prototype lab
-    description: Full buildout of the maker space. We will need to do room construction.
-    items:
-      - name: ELEGOO Centauri Carbon 2 Combo 3D printer
-        note: Multicolor CoreXY printer, 256 mm build volume
-        kind: buy
-        url: "https://us.elegoo.com/products/centauri-carbon-2-combo"
-        store: Elegoo
-        price: "$438 (sale)"
-        coordinate: true
-        image: printer3d.jpg
-      - name: "ELEGOO PLA+ filament 4 kg: pink, purple, sky blue, neon green"
-        note: Four 1 kg spools, 1.75 mm
-        kind: buy
-        url: "https://www.amazon.com/dp/B0F62G6L9G/?coliid=I3GQ9JLVG06L7G&colid=N0V7TCNP0OPE&psc=1"
-        price: "$42.87 each"
-        needs: 2
-        image: fil1.jpg
-      - name: "ELEGOO PLA+ filament, 1 kg spools: red, yellow, orange, neon green"
-        note: 1.75 mm, bought direct from ELEGOO; pick the colour at checkout (two of each colour)
-        kind: buy
-        url: "https://us.elegoo.com/collections/filaments/products/elegoo-pla-plus-3d-printer-filament-1-75mm-colored-1kg"
-        store: ELEGOO
-        price: "$16.45 each"
-        needs: 8
-        image: fil2.jpg
-      - name: "ELEGOO PLA+ filament 4 kg: black, white, red, dark blue"
-        note: Four 1 kg spools, 1.75 mm
-        kind: buy
-        url: "https://www.amazon.com/dp/B0C7GD4STF/?coliid=I10K0YOZUKSG9R&colid=N0V7TCNP0OPE&psc=1"
-        price: "$42.87 each"
-        needs: 2
-        image: fil3.jpg
-      - name: "ELEGOO PLA+ filament 4 kg: black & white"
-        note: Four 1 kg spools, 1.75 mm
-        kind: buy
-        url: "https://www.amazon.com/dp/B0CHS79BGL/?coliid=I2RDQXRXMC12L0&colid=N0V7TCNP0OPE&psc=1"
-        price: "$41.94 each"
-        needs: 2
-        image: fil4.jpg
+# Other things people can offer; each opens the "Contact us" form
+other_items:
+  - "Intercom and member badging for 24/7 access"
+  - "Main space desks with outlets"
+  - "Power drops"
+  - "Office buildouts"
+  - "Phone booths"
