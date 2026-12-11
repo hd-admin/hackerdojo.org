@@ -1,6 +1,8 @@
 /* Dojo 5.0 fundraising page (/donations/). Markup: _includes/fundraising-page.html; screens: static/js/donations.js.
-   Everything is scoped to #fund. The pop-ups reuse the site's .modal and .form-* styles from style.css.
-   Motion only animates into states this stylesheet already shows, so the page reads the same without it. */
+   Everything is scoped to #fund; the page's own state classes start with fund- so they never meet a site class.
+   Buttons are the site's .button / .button-<colour> and the pop-ups the site's .modal and .form-* (style.css);
+   this file only adds what the page needs on top. Every animation here starts
+   from, and ends on, the element's normal look, so nothing can be left hidden part-way. */
 
 #fund {
 	--surface: #f5f5f5; --raised: #fff; --warm: #fff0df; --ink: #111; --body: #222; --muted: #444; --desc: #555; --subtle: #505050;
@@ -11,14 +13,17 @@
 	--shadow-button: inset 0 1px 0 rgba(255,255,255,.25), 0 2px 8px rgba(0,0,0,.35);
 	--display: Rajdhani, system-ui, sans-serif; --sans: Saira, monospace;
 	--ease: cubic-bezier(.22,1,.36,1);
-	color: var(--body); font-family: var(--sans); font-size: 14px; line-height: 1.5;
+	color: var(--body); font-family: var(--sans); font-size: 14px;
 }
 #fund * { box-sizing: border-box; }
 #fund a { color: var(--body); }
 #fund a:hover { color: var(--section-red); }
 #fund button { font-family: inherit; }
 #fund :focus-visible { outline: 2px solid #444c5a; outline-offset: 2px; }
-#fund .wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+#fund h1[tabindex]:focus { outline: none; }
+/* Same side margins as the rest of the site (.section: 40px, 20px on narrow screens) */
+#fund .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+@media (max-width: 960px) { #fund .wrap { padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); } }
 #fund .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #fund .display { font-family: var(--display); }
 #fund .label { font-family: var(--display); font-weight: 600; font-size: 20px; letter-spacing: .5px; color: var(--section-red); }
@@ -29,42 +34,37 @@
 #fund .noscript { max-width: 640px; margin: 32px auto; padding: 0 16px; text-align: center; color: var(--muted); }
 #fund .noscript a { color: var(--section-red); text-decoration: underline; }
 
-/* Buttons and links */
-#fund .btn { position: relative; overflow: hidden; display: inline-block; padding: 12px 28px; border: 0; border-radius: 10px; color: #fff; font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: .04em; text-shadow: 0 1px 2px rgba(0,0,0,.35); box-shadow: var(--shadow-button); cursor: pointer; text-decoration: none; text-align: center; white-space: nowrap; transition: transform .15s, filter .2s; }
-#fund .btn:hover { color: #fff; filter: brightness(1.06); }
-#fund .btn:active { transform: scale(.97); }
-#fund .btn[disabled] { opacity: .5; cursor: not-allowed; }
-#fund .btn-block { display: block; width: 100%; }
-#fund .btn-green { background: radial-gradient(ellipse at center, oklch(.524 .11 150) 0%, oklch(.524 .11 150) 35%, oklch(.79 .16 150) 100%); }
-#fund .btn-purple { background: radial-gradient(ellipse at center, oklch(.524 .15 300) 0%, oklch(.524 .15 300) 35%, oklch(.776 .16 305) 100%); }
-#fund .btn-blue { background: radial-gradient(ellipse at center, oklch(.524 .14 255) 0%, oklch(.524 .14 255) 35%, oklch(.79 .15 250) 100%); }
-#fund .btn-green::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%); transform: translateX(-120%); animation: fund-sheen 3.6s ease-in-out infinite; pointer-events: none; }
+/* Buttons and links: additions to the site's .button */
+#fund .button { position: relative; overflow: hidden; border: 0; cursor: pointer; text-decoration: none; transition: transform .15s, filter .2s; }
+#fund .button-green, #fund .button-blue, #fund .button-purple, #fund .button-red { color: #fff; }
+#fund .button:hover { filter: brightness(1.06); }
+#fund .button:active { transform: scale(.97); }
+#fund .button[disabled] { opacity: .5; cursor: not-allowed; }
+#fund .button-full { width: 100%; white-space: normal; text-align: center; }
+#fund .button-sm { padding: 6px 12px; font-size: 14px; white-space: nowrap; box-shadow: inset 0 0 0 1px #e6e4e8; }
+#fund .button-green::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.38) 50%, transparent 65%); transform: translateX(-120%); animation: fund-sheen 3.6s ease-in-out infinite; pointer-events: none; }
 @keyframes fund-sheen { 0%, 62% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 #fund .linkbtn { min-height: 36px; padding: 0; border: 0; background: none; font-family: var(--sans); font-size: 14px; color: var(--body); text-decoration: underline; text-align: left; cursor: pointer; }
 #fund .linkbtn.red { color: var(--red); }
 #fund .back { display: inline-flex; align-items: center; }
 #fund .history-link { display: inline-flex; align-items: center; min-height: 36px; color: var(--link); font-size: 16px; text-decoration: none; transition: color .2s; }
 #fund .history-link:hover { color: var(--link); text-decoration: underline; }
-#fund .give-pill { position: relative; overflow: hidden; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; border: 1.5px solid var(--green); border-radius: 999px; background: #fff; color: var(--green-ink); font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; transition: background .2s, color .2s, transform .15s, box-shadow .2s; }
+#fund .give-pill { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 20px; border: 1.5px solid var(--green); border-radius: 999px; background: #fff; color: var(--green-ink); font-weight: 600; font-size: 15px; text-decoration: none; cursor: pointer; transition: background .2s, color .2s, transform .15s, box-shadow .2s; }
 #fund .give-pill:hover { background: var(--green); color: #fff; box-shadow: 0 4px 14px rgba(1,134,105,.28); }
 #fund .give-pill:active { transform: scale(.96); }
-#fund .ripple { position: absolute; border-radius: 50%; pointer-events: none; background: currentColor; opacity: .25; transform: scale(0); }
-#fund .btn .ripple { background: #fff; }
 
 /* Progress bars */
 #fund .bar { display: flex; height: 8px; overflow: hidden; border-radius: 4px; background: var(--track); }
-#fund .bar > span { position: relative; overflow: hidden; display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, oklch(.524 .11 150), oklch(.79 .16 150)); transform-origin: left center; }
+#fund .bar > span { position: relative; overflow: hidden; display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, oklch(.524 .11 150), oklch(.79 .16 150)); transform-origin: left center; animation: fund-fill 1s var(--ease) .15s backwards; }
 #fund .bar > span.add { background: #6fc7a8; }
 #fund .bar > span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-100%); animation: fund-glint 3.2s ease-in-out 1.4s infinite; }
+@keyframes fund-fill { from { transform: scaleX(0); } }
 @keyframes fund-glint { 0% { transform: translateX(-100%); } 55%, 100% { transform: translateX(100%); } }
 
-/* Illustrations: a line drawing on a tinted tile of graph paper, toned by area */
-#fund .art { --tone: var(--purple); --tint: #efe9fb; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: var(--tint); color: var(--tone); }
-#fund .art::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(color-mix(in srgb, var(--tone) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--tone) 12%, transparent) 1px, transparent 1px); background-size: 16px 16px; background-position: center; }
-#fund .art::after { content: ""; position: absolute; width: 62%; aspect-ratio: 1; max-height: 86%; border-radius: 50%; background: radial-gradient(circle, #fff 0 58%, color-mix(in srgb, #fff 60%, transparent) 59% 100%); box-shadow: 0 6px 18px color-mix(in srgb, var(--tone) 16%, transparent); }
-#fund .art svg { position: relative; z-index: 1; width: 40%; height: 40%; max-height: 60%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--ease); }
-#fund .art.wide::after { width: auto; height: 70%; }
-#fund .art.wide svg { width: 22%; height: 30%; }
+/* Illustrations: a line drawing that fills the photo slot, on a soft gradient toned by area */
+#fund .art { --tone: var(--purple); --tint: #efe9fb; position: relative; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: linear-gradient(150deg, var(--tint) 0%, color-mix(in srgb, var(--tone) 22%, var(--tint)) 100%); color: var(--tone); }
+#fund .art::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.85) 0, rgba(255,255,255,0) 45%); }
+#fund .art svg { position: relative; z-index: 1; height: 52%; width: auto; aspect-ratio: 1; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; transition: transform .4s var(--ease); }
 #fund .tone-security { --tone: #c62f2f; --tint: #fdeceb; }
 #fund .tone-internet-coverage { --tone: #2f5fc4; --tint: #e8f0ff; }
 #fund .tone-kitchen-breakroom { --tone: #a85a00; --tint: #fff0df; }
@@ -83,15 +83,12 @@
 #fund .hero p { margin: 0; max-width: 560px; font-size: 16px; line-height: 1.6; }
 #fund .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 #fund .hero-actions .small { align-self: center; }
-#fund .hero-note { font-size: 13px; color: var(--desc); }
-#fund .hero-note a { color: var(--section-red); text-decoration: underline; }
-#fund .hero-note .linkbtn, #fund .note .linkbtn { min-height: 0; font-size: inherit; }
 #fund .search { display: flex; align-items: center; gap: 8px; max-width: 460px; padding: 4px 4px 4px 14px; background: #fff; border: 1px solid #ddd; border-radius: 10px; transition: border-color .2s, box-shadow .3s; }
 #fund .search:focus-within { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(0,77,255,.12); }
 #fund .search .glass { flex: 0 0 auto; color: #767676; }
 #fund .search input { flex: 1 1 auto; min-width: 0; height: 36px; border: 0; background: transparent; font-family: var(--sans); font-size: 14px; color: var(--ink); outline: none; }
 #fund .search input::placeholder { color: #767676; }
-#fund .search .btn { height: 36px; padding: 0 16px; font-size: 15px; }
+#fund .search .button { min-height: 0; height: 36px; padding: 0 16px; font-size: 15px; }
 
 /* Maker background: graph paper, circuit traces with signals running along them, and a light that follows the pointer */
 #fund .maker { position: absolute; inset: 0; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 90% 100% at 60% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 90% 100% at 60% 50%, #000 40%, transparent 100%); }
@@ -116,7 +113,7 @@
 #fund .gauge-pct { font-weight: 700; font-size: 34px; line-height: 1; color: var(--ink); }
 #fund .gauge .kicker { font-size: 12px; }
 #fund .totals { display: flex; flex-direction: column; gap: 4px; }
-#fund .total { font-family: var(--display); font-weight: 600; font-size: 44px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+#fund .total { align-self: flex-start; white-space: nowrap; font-family: var(--display); font-weight: 600; font-size: 44px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
 #fund .to-go { color: var(--desc); }
 #fund .to-go b { color: var(--green); }
 #fund .ring-key { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--desc); }
@@ -124,6 +121,8 @@
 #fund .ring-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
 #fund .made { display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
 #fund .made .row { display: flex; justify-content: space-between; gap: 12px; }
+#fund .made-rows { display: contents; }
+#fund .ring-arc { transition: stroke-dasharray 1.1s var(--ease), stroke-dashoffset 1.1s var(--ease); }
 #fund .made-title { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .5px; color: var(--ink); }
 @media (max-width: 520px) {
 	#fund .impact { flex-basis: 100%; min-width: 0; padding: 20px; }
@@ -142,8 +141,13 @@
 #fund .filters > label { display: flex; gap: 10px; align-items: center; min-height: 32px; font-size: 14px; }
 #fund .filters input[type=checkbox] { width: 18px; height: 18px; }
 #fund .note { padding: 16px; line-height: 1.5; }
+#fund .plain { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+#fund .plain:hover { color: var(--section-red); }
+#fund .select { user-select: all; }
+#fund .pill { padding: 6px 12px; border: 0; border-radius: 6px; background: var(--surface); color: var(--body); font-family: var(--sans); font-size: 14px; cursor: pointer; }
+#fund .pill:hover { background: #ebebeb; }
 #fund .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-#fund .chip { position: relative; overflow: hidden; min-height: 36px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 6px; background: #fff; color: var(--body); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .12s; }
+#fund .chip { min-height: 36px; padding: 6px 12px; border: 1px solid #ccc; border-radius: 6px; background: #fff; color: var(--body); font-family: var(--sans); font-size: 13px; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .12s; }
 #fund .chip:hover { border-color: #888; }
 #fund .chip:active { transform: scale(.94); }
 #fund .chip[aria-pressed="true"] { border-color: #111; background: #111; color: #fff; }
@@ -160,7 +164,7 @@
 #fund .prow:hover { transform: translateY(-2px); box-shadow: 0 2px 6px rgba(0,0,0,.04), 0 12px 32px rgba(0,0,0,.07); }
 #fund .prow .thumb { display: block; width: 150px; height: 150px; }
 #fund .prow .thumb .art { width: 100%; height: 100%; }
-#fund .prow:hover .thumb svg { transform: scale(1.08) rotate(-3deg); }
+#fund .prow:hover .thumb svg { transform: scale(1.06); }
 #fund .prow .mid { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 #fund .prow .area { font-size: 13px; color: var(--desc); }
 #fund .prow h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1.15; }
@@ -191,21 +195,22 @@
 }
 
 /* Cost breakdown */
-#fund .cost { grid-column: 1 / -1; padding-top: 10px; border-top: 1px solid var(--line); }
-#fund .cost summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; list-style: none; font-size: 14px; color: var(--link); cursor: pointer; }
-#fund .cost summary::-webkit-details-marker { display: none; }
-#fund .cost summary::before { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
-#fund .cost[open] summary::before { transform: rotate(45deg); }
-#fund .cost-body { overflow: hidden; }
-#fund .cost-scroll { overflow-x: auto; margin-top: 8px; }
+/* The Buys line is the drop-down for the row's cost table: a select-style box with the chevron on the right */
+#fund .cost-toggle { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 4px; padding: 0; border: 0; background: none; font-family: var(--sans); text-align: left; cursor: pointer; }
+#fund .cost-toggle:hover .cost-hint { text-decoration: underline; }
+#fund .cost-toggle .buys { flex: 1 1 auto; min-width: 0; }
+#fund .cost-hint { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--link); white-space: nowrap; }
+#fund .cost-hint::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .2s var(--ease); }
+#fund .cost-toggle[aria-expanded="true"] .cost-hint::after { margin-top: 3px; transform: rotate(-135deg); }
+@media (max-width: 520px) { #fund .cost-hint { font-size: 0; gap: 0; } }
+#fund .cost { grid-column: 1 / -1; overflow: hidden; margin-top: -8px; }
+#fund .cost[hidden] { display: none; }
 #fund .cost table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 #fund .cost th { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .5px; color: var(--desc); white-space: nowrap; }
 #fund .cost td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-#fund .cost td:first-child { min-width: 220px; }
 #fund .cost td.num, #fund .cost th.num { text-align: right; white-space: nowrap; }
 #fund .cost td small { display: block; margin-top: 2px; font-size: 12px; color: var(--desc); }
-#fund .cost td.act { white-space: nowrap; }
-#fund .cost td.act > * + * { margin-left: 10px; }
+#fund .cost td.act > span, #fund .cost td.act > a, #fund .cost td.act > button { display: inline-block; margin: 0 10px 4px 0; }
 #fund .cost a.sup { font-size: 13px; color: var(--link); white-space: nowrap; }
 #fund .gift-btn { padding: 4px 10px; border: 1.5px solid var(--green); border-radius: 999px; background: #fff; color: var(--green-ink); font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
 #fund .gift-btn:hover { background: var(--green); color: #fff; }
@@ -220,13 +225,22 @@
 #fund .b-listed { background: var(--surface); color: var(--muted); }
 #fund .b-donated { background: var(--green-wash); color: var(--green-ink); }
 #fund .b-volunteers { background: var(--blue); color: #fff; }
+/* The table never scrolls sideways: on narrow screens each line becomes a small stacked block */
+@media (max-width: 760px) {
+	#fund .cost thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+	#fund .cost tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+	#fund .cost td { display: block; padding: 0; border: 0; }
+	#fund .cost td:first-child, #fund .cost td.act { grid-column: 1 / -1; }
+	#fund .cost td.num { text-align: left; white-space: normal; }
+	#fund .cost td[data-label]::before { content: attr(data-label); display: block; font-size: 11px; letter-spacing: .5px; color: var(--desc); }
+}
 #fund .cost-foot { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--desc); }
 #fund .cost-foot b { color: var(--ink); }
 #fund .flag { font-size: 13px; color: #8a2a20; }
 
 /* Project page */
 #fund .project { padding: 28px 0 64px; }
-#fund .project .wrap { max-width: 1100px; }
+#fund .project .wrap { max-width: 1148px; }
 #fund .pj { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-top: 16px; }
 #fund .pj-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
 #fund .pj-main > .art { width: 100%; aspect-ratio: 2 / 1; border-radius: 15px; }
@@ -236,17 +250,17 @@
 #fund .items .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
 #fund .items h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; color: var(--ink); }
 #fund .items .head span { color: var(--desc); }
-#fund .project .cost { grid-column: auto; padding: 0 24px 18px; border-top: 0; }
+#fund .project .cost { grid-column: auto; padding: 8px 24px 18px; }
 #fund .pj-side { position: sticky; top: 20px; flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; padding: 26px; }
 #fund .pj-side .amt { font-family: var(--display); font-weight: 600; font-size: 40px; line-height: 1; color: var(--ink); }
 #fund .pj-side > span { color: var(--desc); }
 #fund .pj-side .bar { height: 10px; }
-#fund .pj-side .btn { margin-top: 6px; }
+#fund .pj-side .button { margin-top: 6px; }
 #fund .pj-side .fine { padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.5; color: var(--desc); }
 
 /* Give */
 #fund .give { padding: 28px 0 64px; }
-#fund .give .wrap { max-width: 680px; }
+#fund .give .wrap { max-width: 728px; }
 #fund .give .featured { overflow: hidden; margin-top: 12px; }
 #fund .who { display: flex; gap: 16px; align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--line); }
 #fund .who .art { flex: 0 0 96px; width: 96px; height: 64px; }
@@ -257,18 +271,18 @@
 #fund .give form > label { font-weight: 600; color: var(--ink); }
 #fund .give form > .small { text-align: center; }
 #fund .amounts { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
-#fund .amounts button { position: relative; overflow: hidden; min-height: 52px; border: 1px solid #ccc; border-radius: 10px; background: #fff; color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 20px; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .12s; }
+#fund .amounts button { position: relative; min-height: 52px; border: 1px solid #ccc; border-radius: 10px; background: #fff; color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 20px; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .12s; }
 #fund .amounts button:active { transform: scale(.94); }
 #fund .amounts button.finish { font-size: 15px; }
 #fund .amounts button[aria-pressed="true"] { border: 2px solid var(--green); background: var(--green-wash); color: var(--green-ink); }
-#fund .amounts .glide { position: absolute; left: 0; top: 0; z-index: 0; border: 2px solid var(--green); border-radius: 10px; background: var(--green-wash); opacity: 0; pointer-events: none; }
+#fund .amounts .glide { position: absolute; left: 0; top: 0; z-index: 0; border: 2px solid var(--green); border-radius: 10px; background: var(--green-wash); opacity: 0; pointer-events: none; transition: transform .35s var(--ease), width .35s var(--ease), height .35s var(--ease); }
 #fund .amounts.has-glide button { z-index: 1; background: transparent; }
 #fund .amounts.has-glide button[aria-pressed="true"] { border-color: transparent; }
 #fund .impact-line { padding: 14px 16px; border-radius: 10px; background: var(--warm); line-height: 1.5; }
 
 /* Thank you */
 #fund .thanks { padding: 56px 0 72px; background: linear-gradient(0deg, #6d3bdb2e 0%, var(--warm) 100%); }
-#fund .thanks .wrap { max-width: 660px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
+#fund .thanks .wrap { max-width: 708px; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; }
 #fund .thanks .label { color: var(--red); }
 #fund .thanks h1 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(38px, 5vw, 56px); line-height: 1.1; color: var(--ink); }
 #fund .thanks p { margin: 0; font-size: 16px; line-height: 1.6; }
@@ -276,8 +290,12 @@
 #fund .thanks .card > span:last-child { color: var(--desc); }
 #fund .thanks .bar { height: 12px; }
 #fund .check { width: 72px; height: 72px; }
-#fund .check circle { fill: none; stroke: var(--green); stroke-width: 4; }
-#fund .check path { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+#fund .check circle, #fund .check path { fill: none; stroke: var(--green); stroke-dasharray: 1; }
+#fund .check circle { stroke-width: 4; animation: fund-draw .5s var(--ease) backwards; }
+#fund .check path { stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; animation: fund-draw .4s var(--ease) .4s backwards; }
+#fund .thanks h1 { animation: fund-pop .6s var(--ease) .5s backwards; }
+@keyframes fund-draw { from { stroke-dashoffset: 1; } }
+@keyframes fund-pop { 0% { transform: scale(.92); } 60% { transform: scale(1.03); } }
 #fund .cta-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
 #fund .or { font-family: var(--display); font-weight: 600; font-size: 18px; color: #666; }
 
@@ -289,6 +307,8 @@
 
 /* "Did you donate?" check after Every.org opens */
 #fund .confirm-back { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgba(17,17,17,.45); }
+#fund .confirm-back { animation: fund-fade .25s; }
+#fund .confirm { animation: fund-in .4s var(--ease); }
 #fund .confirm { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 14px; padding: 28px; border-radius: 15px; background: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
 #fund .confirm h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 28px; line-height: 1.15; color: var(--ink); }
 #fund .confirm p { margin: 0; line-height: 1.5; color: var(--desc); }
@@ -302,9 +322,7 @@
 #fund .shipto { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin: 10px 0 12px; padding: 12px 14px; border-radius: 12px; background: var(--warm); }
 #fund .shipto-label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
 #fund .shipto address { font-style: normal; font-size: 15px; line-height: 1.45; color: var(--ink); user-select: all; }
-#fund .modal .button { display: inline-flex; align-items: center; justify-content: center; border: 0; cursor: pointer; text-decoration: none; }
-#fund .button-sm { padding: 6px 12px; font-size: 14px; white-space: nowrap; box-shadow: inset 0 0 0 1px #e6e4e8; }
-#fund .button-full { width: 100%; margin-top: 6px; white-space: normal; text-align: center; }
+#fund .modal-body .button-full { margin-top: 6px; }
 #fund .coord { margin-top: 12px; }
 #fund .coord a { color: var(--section-red); text-decoration: underline; }
 #fund #fund-ship-form { margin-top: 18px; border-top: 1px solid #e6e4e8; }
@@ -315,10 +333,21 @@
 #fund .thumbs:empty { display: none; }
 #fund .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; background: var(--surface); box-shadow: inset 0 0 0 1px #e6e4e8; }
 
+/* Entrances: a screen or list fades up; on the first visit the hero's headline and card rise in */
+#fund .fund-enter { animation: fund-in .45s var(--ease); }
+#fund-app.fund-intro .hero h1 .w { animation: fund-word .6s var(--ease) calc(.15s + var(--i) * .08s) backwards; }
+#fund-app.fund-intro .hero-copy > :not(h1), #fund-app.fund-intro .impact { animation: fund-in .6s var(--ease) backwards; }
+#fund-app.fund-intro .hero-copy > :nth-child(3) { animation-delay: .07s; }
+#fund-app.fund-intro .hero-copy > :nth-child(4) { animation-delay: .14s; }
+#fund-app.fund-intro .hero-copy > :nth-child(5) { animation-delay: .21s; }
+#fund-app.fund-intro .impact { animation-delay: .28s; }
+@keyframes fund-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fund-word { from { opacity: 0; transform: translateY(.5em) rotate(4deg); } }
+@keyframes fund-fade { from { opacity: 0; } }
+
 @media (prefers-reduced-motion: reduce) {
+	#fund *, #fund *::before, #fund *::after { animation: none !important; transition: none !important; }
 	#fund .maker .signal { display: none; }
-	#fund .maker .led, #fund .bar > span::after, #fund .btn-green::after, #fund .impact::before { animation: none; }
-	#fund * { transition: none !important; }
-	#fund .btn:active, #fund .chip:active, #fund .amounts button:active, #fund .give-pill:active,
+	#fund .button:active, #fund .chip:active, #fund .amounts button:active, #fund .give-pill:active,
 	#fund .prow:hover, #fund .prow:hover .thumb svg { transform: none; }
 }

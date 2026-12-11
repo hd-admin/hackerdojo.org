@@ -13,7 +13,7 @@
 #   title, description, area (an area `name`)
 #   designation  the Every.org designation for gifts to this project. Leave it out for "<area> - general".
 #                The totals sheet keys on these, so keep the live names.
-#   art          the drawn illustration (see ART in static/js/donations.js)
+#   art          the illustration (see ART in static/js/donations.js)
 #   buys         optional one-line summary shown as "Buys:"; otherwise the first lines are listed
 #   note         optional, shown under the cost breakdown
 #   goal         dollars; should equal the sum of the lines
@@ -58,7 +58,7 @@ projects:
     designation: "Security - Door locks and installation"
     art: lock
     description: "Install badge-access locks on the main doors so members can get in at any hour."
-    buys: "Installation, testing and mounting hardware"
+    buys: "Installation and mounting hardware"
     note: "Installation only. The lock hardware is its own project."
     goal: 2073.65
     lines:
@@ -84,11 +84,11 @@ projects:
         link: "https://www.homedepot.com/p/100160916"
         note: "2 x Carlon SC100RR low-voltage bracket at $2.98 + Southwire 18-4 alarm cable, 500 ft, $217.69 (homedepot.com/p/202316272). Search price Nov 2, 2026. Strike and door-prep parts depend on the installer's survey."
   - id: move
-    title: "Moving into the new space"
+    title: "Movers and truck rentals"
     area: "Offices, conference rooms & phone booths"
     art: truck
-    description: "Trucks and labor to move the Dojo to 3200 Patrick Henry Dr, Santa Clara. The first part is paid; $670 is still owed."
-    goal: 2557.42
+    description: "Trucks and labor to move the Dojo to 3200 Patrick Henry Dr, Santa Clara."
+    goal: 1887.42
     donated: 1887.42
     lines:
       - item: "Moving trucks and labor"
@@ -96,12 +96,6 @@ projects:
         unit: "service"
         price: 1887.42
         basis: donated
-      - item: "Remaining moving costs"
-        qty: 1
-        unit: "service"
-        price: 670
-        basis: listed
-        note: "Not funded yet. Website-listed amount; not independently verified."
   - id: webcams
     title: "Webcams for hybrid meetings"
     area: "Offices, conference rooms & phone booths"
@@ -1119,13 +1113,11 @@ projects:
         link: "https://www.homeadvisor.com/cost/painting/paint-a-mural-or-tromp-loeil/"
         note: "Estimate: 120 sq ft x $30 + $600 design (HomeAdvisor $10-$40/sq ft). Ask the artist about a nonprofit rate."
   - id: network
-    title: "Finish the network"
+    title: "Wi-Fi and network"
     area: "Internet coverage"
-    designation: "Internet coverage - UniFi 10G direct attach cable, 0.5 m"
     art: wifi
-    description: "Volunteers did the installation, and the Wi-Fi and switching are paid for. One cable connects the gateway to the switch."
-    buys: "One 10G direct attach cable"
-    goal: 12810.01
+    description: "Volunteers did the installation, and the Wi-Fi and switching are paid for."
+    goal: 12795.74
     donated: 12795.74
     donors: 3
     lines:
@@ -1170,16 +1162,6 @@ projects:
         unit: "pack"
         price: 99.86
         basis: donated
-      - item: "UniFi 10G direct attach cable"
-        qty: 1
-        unit: "cable"
-        price: 14.27
-        basis: listed
-        note: "Website-listed amount; not independently verified."
-        gift:
-          store: "Ubiquiti"
-          url: "https://store.ui.com/us/en/products/10gbps-direct-attach-cable"
-          name: "UniFi 10G direct attach cable, 0.5 m"
 
 # Other things people can offer; each opens the "Contact us" form
 other_items:
